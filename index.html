@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nusa Airdrop — NusaToken ($NUSA) | Portal Distribusi Publik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #070b12;
+      --surface: rgba(13, 21, 34, 0.84);
+      --surface-soft: rgba(13, 21, 34, 0.58);
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #10b981;
+      --accent-2: #06b6d4;
+      color-scheme: dark;
+    }
+    html, body {
+      background-color: var(--bg);
+      color: #e6edf3;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(620px circle at 12% 6%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+        radial-gradient(560px circle at 88% 10%, rgba(6, 182, 212, 0.12), transparent 60%),
+        radial-gradient(580px circle at 50% 94%, rgba(139, 92, 246, 0.07), transparent 65%);
+    }
+    .grid-dots {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.11) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .glass {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .glass-soft {
+      background: var(--surface-soft);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #031116;
+      font-weight: 700;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--accent) 65%, transparent);
+    }
+    .btn-accent:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px -10px rgba(6, 182, 212, 0.65);
+    }
+    .btn-accent:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .nav-active {
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent) !important;
+      color: var(--accent) !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .donut-seg {
+      transition: stroke-width 0.2s ease, opacity 0.2s ease;
+      cursor: pointer;
+    }
+    .donut-seg:hover { stroke-width: 24; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.25s ease-out; }
+    input[type="range"] { accent-color: var(--accent); }
+  </style>
+</head>
+<body class="grid-dots min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div class="ambient-bg"></div>
+
+  <!-- Announcement Bar -->
+  <div id="announcement-bar" class="hidden relative z-30 border-b border-emerald-500/20 bg-gradient-to-r from-emerald-950/95 via-cyan-950/95 to-emerald-950/95 text-xs sm:text-sm">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <p id="announcement-text" class="truncate text-emerald-100 font-medium"></p>
+      </div>
+      <button onclick="dismissAnnouncement()" aria-label="Tutup pengumuman" class="text-slate-400 hover:text-white p-1 shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Maintenance Overlay -->
+  <div id="maintenance-overlay" class="hidden fixed inset-0 z-[90] bg-[#070b12]/95 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-8 max-w-md w-full text-center border border-amber-500/30 shadow-2xl">
+      <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center mx-auto mb-4 text-amber-400">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+      </div>
+      <h2 class="text-xl font-extrabold text-white mb-2">Mode Pemeliharaan</h2>
+      <p id="maintenance-message" class="text-sm text-slate-300 leading-relaxed mb-5">Sistem sedang dalam pemeliharaan berkala.</p>
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-slate-400">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        Menunggu pembaruan real-time...
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#070b12]/85 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button onclick="switchTab('beranda')" class="flex items-center gap-3 text-left shrink-0 group">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center group-hover:scale-105 transition">
+          <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none">
+            <path d="M16 2L28 9V23L16 30L4 23V9L16 2Z" stroke="var(--accent)" stroke-width="2.2" fill="rgba(16,185,129,0.14)"/>
+            <path d="M10.5 22V10L21.5 22V10" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="16" cy="16" r="2.2" fill="#f59e0b"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div id="hdr-project-name" class="text-sm sm:text-base font-extrabold tracking-tight text-white">Nusa Airdrop</div>
+          <div class="flex items-center gap-1.5 text-[11px] font-mono text-emerald-400">
+            <span id="hdr-token-symbol">$NUSA</span>
+            <span class="text-slate-600">•</span>
+            <span id="hdr-network-short" class="text-slate-400 hidden sm:inline">BNB / opBNB</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- Connect Wallet -->
+      <div class="flex items-center gap-2">
+        <span id="hdr-sync-badge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl glass-soft text-[11px] font-mono text-slate-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span>Live Sync</span>
+        </span>
+        <button id="hdr-wallet-btn" onclick="openWalletModal()" class="btn-accent px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/></svg>
+          <span id="hdr-wallet-label">Connect Wallet</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="border-t border-white/5 bg-[#070b12]/70">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6">
+        <div id="nav-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-main" class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-white/10 bg-[#05080e]/90 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <div id="ftr-brand" class="font-extrabold text-white text-base mb-1.5">Nusa Airdrop</div>
+          <p class="text-xs text-slate-400 leading-relaxed max-w-sm">
+            Portal distribusi komunitas non-custodial untuk <span id="ftr-token" class="text-slate-200 font-semibold">NusaToken ($NUSA)</span>. Seluruh verifikasi kelayakan menggunakan alamat publik dan bukti kriptografi SHA-256.
+          </p>
+        </div>
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Informasi Kontrak & Jaringan</div>
+          <div class="glass-soft rounded-xl p-3 text-xs space-y-1.5">
+            <div class="flex justify-between gap-2"><span class="text-slate-400">Jaringan</span><span id="ftr-network" class="font-mono text-emerald-400 truncate">BNB Smart Chain / opBNB</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-400">Kontrak</span><span id="ftr-contract" class="font-mono text-slate-200 truncate">Belum di-deploy (Pre-TGE)</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-400">Versi Konfig</span><span id="ftr-sync-ver" class="font-mono text-cyan-400">v1</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Keamanan & Sinkronisasi</div>
+          <p class="text-[11px] text-amber-300/90 mb-3 leading-relaxed">
+            Peringatan Anti-Scam: Portal ini tidak pernah meminta seed phrase, mnemonic, maupun private key Anda.
+          </p>
+          <button onclick="openSnapshotImportModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg glass-soft hover:border-cyan-400/40 text-xs font-semibold text-cyan-300 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            Sinkronisasi Snapshot (JSON)
+          </button>
+        </div>
+      </div>
+      <div class="mt-6 pt-5 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+        <div>&copy; 2026–2027 <span id="ftr-copy">Nusa Airdrop</span>. Seluruh hak dilindungi.</div>
+        <div class="font-mono">SHA-256 Merkle Proof Engine • Non-Custodial</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toast-root" class="fixed bottom-4 right-4 z-[85] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Modal -->
+  <div id="modal-root" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div id="modal-dialog" class="glass rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-white/15 shadow-2xl fade-up">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10 sticky top-0 bg-[#0d1522]/95 backdrop-blur z-10">
+        <h3 id="modal-title" class="text-base font-bold text-white"></h3>
+        <button onclick="closeModal()" aria-label="Tutup modal" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       KONTRAK DATA & STORAGE KEYS (100% SINKRON)
+    ========================================================================= */
+    const STORAGE_KEYS = {
+      config: 'nusa_airdrop_config_v2',
+      participants: 'nusa_airdrop_participants_v2',
+      stakes: 'nusa_airdrop_stakes_v2',
+      merkle: 'nusa_airdrop_merkle_v2',
+      claims: 'nusa_airdrop_claims_v2'
+    };
+
+    const CHANNEL_NAME = 'nusa_airdrop_channel_v2';
+    const ACTIVE_WALLET_KEY = 'nusa_airdrop_active_wallet_v2';
+
+    const DEFAULT_CONFIG = {
+      projectName: 'Nusa Airdrop',
+      tokenName: 'NusaToken',
+      tokenSymbol: '$NUSA',
+      tagline: 'Distribusi Token Komunitas Terverifikasi & Transparan',
+      announcement: '',
+      announcementActive: false,
+      networkName: 'BNB Smart Chain / opBNB',
+      chainId: '0x38',
+      contractAddress: 'Belum di-deploy (Pre-TGE)',
+      totalSupply: 150000000,
+      airdropAllocationPct: 47,
+      baseRewardPerUser: 200,
+      referralBonus: 50,
+      tokenPriceUSD: 0.02,
+      launchDateISO: '2027-02-15T12:00:00+07:00',
+      snapshotDateISO: '2027-02-10T23:59:59+07:00',
+      claimStatus: 'upcoming', // "upcoming" | "open" | "paused" | "ended"
+      registrationOpen: true,
+      stakingEnabled: true,
+      stakingAPY: 18,
+      lockDurationDays: 30,
+      claimFeeUSD: 0,
+      maintenanceMode: false,
+      maintenanceMessage: 'Sistem sedang dalam pemeliharaan berkala.',
+      themeAccent: '#10b981',
+      firebaseUrl: '',
+      syncVersion: 1,
+      tokenomics: [
+        { label: 'Airdrop Komunitas', pct: 47, color: '#10b981', vesting: '100% saat TGE / klaim bertahap' },
+        { label: 'Likuiditas DEX', pct: 20, color: '#06b6d4', vesting: 'Terkunci 12 bulan' },
+        { label: 'Staking & Ekosistem', pct: 18, color: '#8b5cf6', vesting: 'Linear 24 bulan' },
+        { label: 'Tim & Pengembangan', pct: 10, color: '#f59e0b', vesting: 'Cliff 6 bulan, linear 18 bulan' },
+        { label: 'Treasury & Audit', pct: 5, color: '#64748b', vesting: 'Multisig terkunci' }
+      ],
+      missions: [
+        { id: 'm-x', title: 'Follow X / Twitter Resmi', desc: 'Ikuti akun resmi untuk pengumuman snapshot & TGE.', reward: 25, platform: 'X / Twitter', url: 'https://x.com/nusaairdrop', enabled: true },
+        { id: 'm-tg', title: 'Gabung Komunitas Telegram', desc: 'Masuk ke grup resmi komunitas NusaToken Indonesia.', reward: 25, platform: 'Telegram', url: 'https://t.me/nusaairdrop', enabled: true },
+        { id: 'm-web3', title: 'Verifikasi Alamat Web3', desc: 'Hubungkan wallet Web3 atau daftarkan alamat publik valid.', reward: 30, platform: 'On-Chain', url: '', enabled: true },
+        { id: 'm-ref', title: 'Bagikan Tautan Referral', desc: 'Salin & bagikan tautan referral unik kepada komunitas.', reward: 20, platform: 'Komunitas', url: '', enabled: true },
+        { id: 'm-docs', title: 'Baca Whitepaper / Anti-Scam', desc: 'Pelajari panduan keamanan non-custodial sebelum klaim.', reward: 20, platform: 'Edukasi', url: '#faq', enabled: true }
+      ],
+      faqs: [
+        { q: 'Siapa yang memenuhi syarat untuk airdrop $NUSA?', a: 'Setiap pengguna dengan alamat dompet publik EVM (0x...) atau Solana (Base58) yang terdaftar sebelum snapshot tanggal 10 Februari 2027 dan lolos verifikasi anti-sybil berhak menerima alokasi.' },
+        { q: 'Bagaimana cara kerja snapshot Merkle SHA-256?', a: 'Setiap alokasi peserta dihitung hash SHA-256 (Merkle Leaf) dari alamat dompet dan total token. Seluruh leaf dirangkum menjadi satu Merkle Root yang dapat diaudit secara publik.' },
+        { q: 'Apakah portal ini aman dan bebas scam?', a: 'Portal ini bersifat 100% non-custodial dan dilengkapi Anti-Scam Guard real-time yang langsung memblokir input seed phrase (12/24 kata) maupun private key (64 hex).' },
+        { q: 'Bagaimana ketentuan Staking Vault?', a: 'Saldo alokasi yang tersedia dapat di-stake untuk memperoleh imbal hasil APY dinamis dengan perhitungan reward real-time setiap detik dan periode penguncian sesuai konfigurasi aktif.' },
+        { q: 'Kapan jadwal TGE dan pembukaan klaim?', a: 'Target TGE (Token Generation Event) dan pembukaan klaim dijadwalkan pada 15 Februari 2027 pukul 12:00 WIB pada jaringan BNB Smart Chain / opBNB.' }
+      ]
+    };
+
+    const CHECKIN_REWARDS = [5, 8, 12, 15, 20, 25, 35];
+
+    const NAV_TABS = [
+      { id: 'beranda', label: 'Beranda' },
+      { id: 'misi', label: 'Misi & Check-in' },
+      { id: 'wallet', label: 'Wallet & Klaim' },
+      { id: 'staking', label: 'Staking' },
+      { id: 'tokenomics', label: 'Tokenomics' },
+      { id: 'kalkulator', label: 'Kalkulator' },
+      { id: 'explorer', label: 'Explorer' },
+      { id: 'faq', label: 'Keamanan & FAQ' }
+    ];
+
+    /* =========================================================================
+       STATE
+    ========================================================================= */
+    let config = null;
+    let participants = [];
+    let stakes = [];
+    let merkle = { root: '', leaves: [], generatedAt: null };
+    let claims = [];
+    let activeWallet = null;
+    let activeTab = 'beranda';
+    let announcementDismissed = false;
+    let walletProviderConnected = false;
+    let walletChainId = null;
+    let missionOpened = {};
+    let activeDonutIdx = 0;
+    let calcAmount = 1000;
+    let calcIdrRate = 16200;
+    let swapPair = 'NUSA_USDT';
+    let swapInputVal = 1000;
+    let stakeInputVal = '';
+    let explorerQuery = '';
+    let bc = null;
+
+    /* =========================================================================
+       STORAGE & SYNC HELPERS
+    ========================================================================= */
+    function readJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        return JSON.parse(raw);
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeJson(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        console.warn('Gagal menyimpan data lokal:', e);
+      }
+    }
+
+    function notifyBroadcast(type, payload = {}) {
+      try {
+        if (bc) bc.postMessage({ type, payload, ts: Date.now() });
+      } catch {}
+    }
+
+    function applyThemeAccent() {
+      const accent = (config && config.themeAccent) ? config.themeAccent : '#10b981';
+      document.documentElement.style.setProperty('--accent', accent);
+    }
+
+    async function loadAllFromStorage() {
+      const savedCfg = readJson(STORAGE_KEYS.config, null);
+      config = savedCfg ? { ...JSON.parse(JSON.stringify(DEFAULT_CONFIG)), ...savedCfg } : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      if (!Array.isArray(config.tokenomics)) config.tokenomics = DEFAULT_CONFIG.tokenomics;
+      if (!Array.isArray(config.missions)) config.missions = DEFAULT_CONFIG.missions;
+      if (!Array.isArray(config.faqs)) config.faqs = DEFAULT_CONFIG.faqs;
+
+      participants = readJson(STORAGE_KEYS.participants, []);
+      if (!Array.isArray(participants)) participants = [];
+      stakes = readJson(STORAGE_KEYS.stakes, []);
+      if (!Array.isArray(stakes)) stakes = [];
+      merkle = readJson(STORAGE_KEYS.merkle, { root: '', leaves: [], generatedAt: null });
+      if (!merkle || typeof merkle !== 'object') merkle = { root: '', leaves: [], generatedAt: null };
+      claims = readJson(STORAGE_KEYS.claims, []);
+      if (!Array.isArray(claims)) claims = [];
+      activeWallet = localStorage.getItem(ACTIVE_WALLET_KEY) || null;
+
+      // Seed 3 contoh wallet publik hanya jika storage benar-benar kosong
+      if (participants.length === 0) {
+        await seedExampleParticipants();
+      }
+      applyThemeAccent();
+    }
+
+    async function seedExampleParticipants() {
+      const seeds = [
+        { address: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F', handle: 'komunitas_01', missionBonus: 100, checkinBonus: 35, referralBonus: 150, referralCount: 3, streak: 7, status: 'eligible', isDemo: true },
+        { address: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC', handle: 'web3_id', missionBonus: 75, checkinBonus: 20, referralBonus: 100, referralCount: 2, streak: 4, status: 'eligible', isDemo: true },
+        { address: '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM', handle: 'sol_nusa', missionBonus: 50, checkinBonus: 12, referralBonus: 50, referralCount: 1, streak: 3, status: 'eligible', isDemo: true }
+      ];
+      for (const s of seeds) {
+        const total = config.baseRewardPerUser + s.missionBonus + s.checkinBonus + s.referralBonus;
+        const leaf = await computeLeaf(s.address, total);
+        participants.push({
+          address: s.address,
+          chain: isEvm(s.address) ? 'EVM' : 'Solana',
+          handle: s.handle,
+          refCode: makeRefCode(s.address),
+          referredBy: null,
+          referralCount: s.referralCount,
+          baseAllocation: config.baseRewardPerUser,
+          missionBonus: s.missionBonus,
+          checkinBonus: s.checkinBonus,
+          referralBonus: s.referralBonus,
+          customBonus: 0,
+          completedMissions: ['m-x', 'm-tg'],
+          checkinStreak: s.streak,
+          lastCheckinDate: null,
+          status: s.status,
+          merkleLeaf: leaf,
+          createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
+          isDemo: true
+        });
+      }
+      writeJson(STORAGE_KEYS.participants, participants);
+    }
+
+    async function tryFetchStaticConfig() {
+      try {
+        const res = await fetch('./nusa-public-config.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        applyImportedPublicSnapshot(data, true);
+      } catch {
+        // Diam-diam abaikan jika file statis tidak tersedia
+      }
+    }
+
+    async function tryFetchFirebasePublic() {
+      if (!config || !config.firebaseUrl) return;
+      try {
+        const base = config.firebaseUrl.replace(/\/+$/, '');
+        const res = await fetch(`${base}/nusa_public.json`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data === 'object') applyImportedPublicSnapshot(data, true);
+      } catch {
+        // Diam-diam abaikan jika Firebase tidak dapat diakses
+      }
+    }
+
+    async function pushParticipantToFirebase(p) {
+      if (!config || !config.firebaseUrl) return;
+      try {
+        const base = config.firebaseUrl.replace(/\/+$/, '');
+        await fetch(`${base}/nusa_public/participants/${encodeURIComponent(p.address)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(p)
+        });
+      } catch {}
+    }
+
+    function applyImportedPublicSnapshot(data, silent = false) {
+      if (!data || typeof data !== 'object') return false;
+      if (data.config && typeof data.config === 'object') {
+        config = { ...config, ...data.config };
+        writeJson(STORAGE_KEYS.config, config);
+      } else if (data.projectName && data.tokenSymbol) {
+        config = { ...config, ...data };
+        writeJson(STORAGE_KEYS.config, config);
+      }
+      if (Array.isArray(data.participants)) {
+        participants = data.participants;
+        writeJson(STORAGE_KEYS.participants, participants);
+      }
+      if (data.merkle && typeof data.merkle === 'object') {
+        merkle = data.merkle;
+        writeJson(STORAGE_KEYS.merkle, merkle);
+      }
+      if (Array.isArray(data.claims)) {
+        claims = data.claims;
+        writeJson(STORAGE_KEYS.claims, claims);
+      }
+      applyThemeAccent();
+      renderAll();
+      if (!silent) showToast('Snapshot publik berhasil disinkronkan!', 'success');
+      return true;
+    }
+
+    function initRealtimeListeners() {
+      if (typeof BroadcastChannel !== 'undefined') {
+        bc = new BroadcastChannel(CHANNEL_NAME);
+        bc.onmessage = async () => {
+          await loadAllFromStorage();
+          renderAll();
+          showToast('Konfigurasi terbaru disinkronkan secara real-time.', 'info');
+        };
+      }
+      window.addEventListener('storage', async (e) => {
+        if (Object.values(STORAGE_KEYS).includes(e.key)) {
+          await loadAllFromStorage();
+          renderAll();
+        }
+      });
+    }
+
+    /* =========================================================================
+       CRYPTO, VALIDATION & ANTI-SCAM GUARD
+    ========================================================================= */
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str)));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function computeLeaf(address, totalToken) {
+      const norm = isEvm(address) ? address.toLowerCase() : address.trim();
+      return await sha256(`${norm}:${Math.round(Number(totalToken || 0) * 100)}`);
+    }
+
+    function isEvm(addr) { return /^0x[a-fA-F0-9]{40}$/.test((addr || '').trim()); }
+    function isSol(addr) { return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test((addr || '').trim()); }
+
+    function checkAntiScam(input) {
+      const s = (input || '').trim();
+      if (/^(0x)?[a-fA-F0-9]{64}$/.test(s)) {
+        return 'PERINGATAN KRITIS: Private key (64 karakter hex) terdeteksi dan DIBLOKIR! Jangan pernah membagikan private key.';
+      }
+      const words = s.split(/\s+/).filter(Boolean);
+      if ((words.length === 12 || words.length === 24) && words.every(w => /^[a-zA-Z]+$/.test(w))) {
+        return 'PERINGATAN KRITIS: Seed phrase / mnemonic terdeteksi dan DIBLOKIR! Portal ini hanya menerima alamat publik.';
+      }
+      return null;
+    }
+
+    function makeRefCode(addr) {
+      return 'NUSA-' + addr.replace(/^0x/i, '').toUpperCase().slice(0, 6);
+    }
+
+    function shortAddr(addr) {
+      if (!addr) return '';
+      return addr.length > 14 ? `${addr.slice(0, 6)}...${addr.slice(-4)}` : addr;
+    }
+
+    function maskHandle(h) {
+      if (!h) return '-';
+      const s = String(h);
+      if (s.length <= 3) return s[0] + '***';
+      return s.slice(0, 2) + '***' + s.slice(-2);
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function fmtNum(n, dec = 2) {
+      return new Intl.NumberFormat('id-ID', { maximumFractionDigits: dec }).format(Number(n || 0));
+    }
+
+    function fmtUsd(n, dec = 2) {
+      return '$' + new Intl.NumberFormat('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(Number(n || 0));
+    }
+
+    function fmtIdr(n) {
+      return 'Rp ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(n || 0));
+    }
+
+    function findParticipant(addr) {
+      if (!addr) return null;
+      const t = isEvm(addr) ? addr.toLowerCase() : addr.trim();
+      return participants.find(p => (isEvm(p.address) ? p.address.toLowerCase() : p.address) === t) || null;
+    }
+
+    function getAllocation(p) {
+      if (!p) return { base: 0, mission: 0, checkin: 0, referral: 0, custom: 0, total: 0, staked: 0, available: 0 };
+      const base = Number(p.baseAllocation ?? config.baseRewardPerUser);
+      const mission = Number(p.missionBonus || 0);
+      const checkin = Number(p.checkinBonus || 0);
+      const referral = Number(p.referralBonus || 0);
+      const custom = Number(p.customBonus || 0);
+      const total = Math.max(0, base + mission + checkin + referral + custom);
+      const staked = stakes
+        .filter(s => s.address.toLowerCase() === p.address.toLowerCase() && !s.unstaked)
+        .reduce((a, b) => a + Number(b.amount || 0), 0);
+      return { base, mission, checkin, referral, custom, total, staked, available: Math.max(0, total - staked) };
+    }
+
+    /* =========================================================================
+       UI HELPERS (TOAST, MODAL, COPY)
+    ========================================================================= */
+    function showToast(msg, type = 'info') {
+      const root = document.getElementById('toast-root');
+      const cls = {
+        success: 'border-emerald-500/40 bg-emerald-950/90 text-emerald-100',
+        error: 'border-rose-500/40 bg-rose-950/90 text-rose-100',
+        warning: 'border-amber-500/40 bg-amber-950/90 text-amber-100',
+        info: 'border-cyan-500/40 bg-cyan-950/90 text-cyan-100'
+      }[type] || 'border-white/15 bg-slate-900/90 text-white';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs sm:text-sm shadow-xl backdrop-blur-md fade-up flex items-start gap-2 ${cls}`;
+      el.innerHTML = `<span class="font-bold shrink-0">${type === 'success' ? '✓' : type === 'error' ? '✕' : type === 'warning' ? '⚠' : 'ℹ'}</span><span>${esc(msg)}</span>`;
+      root.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3600);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      const r = document.getElementById('modal-root');
+      r.classList.remove('hidden'); r.classList.add('flex');
+    }
+
+    function closeModal() {
+      const r = document.getElementById('modal-root');
+      r.classList.add('hidden'); r.classList.remove('flex');
+    }
+    document.getElementById('modal-root').addEventListener('click', e => { if (e.target.id === 'modal-root') closeModal(); });
+
+    function copyText(text, label = 'Teks') {
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast(`${label} disalin!`, 'success'); } catch { showToast(`Gagal menyalin ${label}.`, 'error'); }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} disalin!`, 'success')).catch(fallback);
+      } else fallback();
+    }
+
+    function dismissAnnouncement() {
+      announcementDismissed = true;
+      renderChrome();
+    }
+
+    /* =========================================================================
+       WALLET CONNECT
+    ========================================================================= */
+    function openWalletModal() {
+      openModal(
+        activeWallet ? 'Kelola Wallet' : 'Hubungkan Wallet Web3',
+        `
+        ${activeWallet ? `
+          <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 mb-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Wallet Aktif ${walletProviderConnected ? '(Web3)' : '(Manual)'}</div>
+              <div class="font-mono text-xs text-white truncate">${esc(activeWallet)}</div>
+            </div>
+            <button onclick="disconnectWallet(); closeModal();" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-bold">Putuskan</button>
+          </div>
+        ` : ''}
+        <div class="space-y-2.5 mb-4">
+          <button onclick="connectEthereumWallet()" class="w-full p-3.5 rounded-xl glass-soft hover:border-emerald-400/45 transition flex items-center justify-between">
+            <div class="text-left">
+              <div class="text-sm font-bold text-white">Wallet Web3 Browser (EIP-1193)</div>
+              <div class="text-xs text-slate-400">MetaMask, Bitget Wallet, Trust Wallet, OKX</div>
+            </div>
+            <span class="text-xs font-bold text-emerald-400">Connect →</span>
+          </button>
+        </div>
+        <div class="border-t border-white/10 pt-4 space-y-2.5">
+          <label class="block text-xs font-semibold text-slate-300">Atau Masukkan Alamat Publik Manual (Read-Only)</label>
+          <input id="modal-manual-addr" type="text" placeholder="0x... (EVM) atau Base58 (Solana)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/10 focus:border-emerald-400 focus:outline-none font-mono text-xs text-white" />
+          <p class="text-[11px] text-amber-300/90">Anti-Scam Guard aktif: Input seed phrase / private key otomatis diblokir.</p>
+          <button onclick="connectManualAddress()" class="btn-accent w-full py-2.5 rounded-xl text-xs">Gunakan Alamat Publik</button>
+        </div>
+        `
+      );
+    }
+
+    async function connectEthereumWallet() {
+      if (typeof window.ethereum === 'undefined') {
+        showToast('Ekstensi Web3 tidak terdeteksi. Gunakan input alamat publik manual di bawah.', 'warning');
+        return;
+      }
+      try {
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        if (!accounts || !accounts.length) return;
+        walletChainId = await window.ethereum.request({ method: 'eth_chainId' });
+        walletProviderConnected = true;
+        activeWallet = accounts[0];
+        localStorage.setItem(ACTIVE_WALLET_KEY, activeWallet);
+        closeModal();
+        showToast(`Terhubung via Web3: ${shortAddr(activeWallet)} (Chain ${walletChainId})`, 'success');
+        renderAll();
+      } catch {
+        showToast('Koneksi wallet dibatalkan atau gagal.', 'error');
+      }
+    }
+
+    function connectManualAddress() {
+      const val = (document.getElementById('modal-manual-addr')?.value || '').trim();
+      const leak = checkAntiScam(val);
+      if (leak) { showToast(leak, 'error'); return; }
+      if (!isEvm(val) && !isSol(val)) { showToast('Format alamat tidak valid (gunakan EVM 0x... atau Solana Base58).', 'error'); return; }
+      walletProviderConnected = false;
+      activeWallet = val;
+      localStorage.setItem(ACTIVE_WALLET_KEY, activeWallet);
+      closeModal();
+      showToast(`Alamat aktif: ${shortAddr(val)}`, 'info');
+      renderAll();
+    }
+
+    function disconnectWallet() {
+      activeWallet = null;
+      walletProviderConnected = false;
+      localStorage.removeItem(ACTIVE_WALLET_KEY);
+      showToast('Wallet diputuskan.', 'info');
+      renderAll();
+    }
+
+    function openSnapshotImportModal() {
+      openModal(
+        'Sinkronisasi Snapshot (JSON)',
+        `<p class="text-xs text-slate-300 leading-relaxed mb-3">Unggah file <span class="font-mono text-cyan-300">nusa-public-config.json</span> atau tempel isi JSON publik untuk menyinkronkan konfigurasi terbaru secara lintas origin.</p>
+         <label class="block w-full mb-3 px-4 py-3 rounded-xl glass-soft border border-dashed border-cyan-400/40 text-center text-xs font-semibold text-cyan-300 cursor-pointer hover:bg-white/5">
+           Pilih File JSON
+           <input type="file" accept=".json" onchange="handleSnapshotFile(event)" class="hidden" />
+         </label>
+         <textarea id="snapshot-json-text" rows="5" placeholder='{"config": {...}}' class="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-white/10 font-mono text-[11px] text-white mb-3"></textarea>
+         <button onclick="handleSnapshotPaste()" class="btn-accent w-full py-2.5 rounded-xl text-xs">Terapkan Snapshot Publik</button>`
+      );
+    }
+
+    function handleSnapshotFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          applyImportedPublicSnapshot(JSON.parse(reader.result));
+          closeModal();
+        } catch {
+          showToast('File JSON tidak valid.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function handleSnapshotPaste() {
+      try {
+        const parsed = JSON.parse(document.getElementById('snapshot-json-text')?.value || '');
+        applyImportedPublicSnapshot(parsed);
+        closeModal();
+      } catch {
+        showToast('Format JSON tidak valid.', 'error');
+      }
+    }
+
+    /* =========================================================================
+       REGISTRATION, MISSIONS, CHECK-IN, STAKING, CLAIM
+    ========================================================================= */
+    async function handleRegisterSubmit(e) {
+      e.preventDefault();
+      if (!config.registrationOpen) { showToast('Pendaftaran sedang ditutup sementara.', 'warning'); return; }
+      const addr = (document.getElementById('reg-addr')?.value || '').trim();
+      const handle = (document.getElementById('reg-handle')?.value || '').trim();
+      const ref = (document.getElementById('reg-ref')?.value || '').trim().toUpperCase();
+
+      const leak = checkAntiScam(addr);
+      if (leak) { showToast(leak, 'error'); return; }
+      if (!isEvm(addr) && !isSol(addr)) {
+        showToast('Alamat tidak valid! Gunakan EVM (0x... 42 karakter) atau Solana (Base58 32–44 karakter).', 'error');
+        return;
+      }
+
+      const existing = findParticipant(addr);
+      if (existing) {
+        activeWallet = existing.address;
+        localStorage.setItem(ACTIVE_WALLET_KEY, activeWallet);
+        showToast('Alamat wallet ini sudah terdaftar. Mengaktifkan profil Anda.', 'info');
+        renderAll();
+        return;
+      }
+
+      let referredBy = null;
+      if (ref) {
+        const referrer = participants.find(p => p.refCode.toUpperCase() === ref);
+        if (referrer && referrer.address.toLowerCase() !== addr.toLowerCase()) {
+          referredBy = referrer.refCode;
+          referrer.referralCount = Number(referrer.referralCount || 0) + 1;
+          referrer.referralBonus = Number(referrer.referralBonus || 0) + Number(config.referralBonus);
+          referrer.merkleLeaf = await computeLeaf(referrer.address, getAllocation(referrer).total);
+        }
+      }
+
+      const leaf = await computeLeaf(addr, config.baseRewardPerUser);
+      const newP = {
+        address: addr,
+        chain: isEvm(addr) ? 'EVM' : 'Solana',
+        handle,
+        refCode: makeRefCode(addr),
+        referredBy,
+        referralCount: 0,
+        baseAllocation: Number(config.baseRewardPerUser),
+        missionBonus: 0,
+        checkinBonus: 0,
+        referralBonus: 0,
+        customBonus: 0,
+        completedMissions: [],
+        checkinStreak: 0,
+        lastCheckinDate: null,
+        status: 'eligible',
+        merkleLeaf: leaf,
+        createdAt: new Date().toISOString()
+      };
+      participants.unshift(newP);
+      writeJson(STORAGE_KEYS.participants, participants);
+      activeWallet = newP.address;
+      localStorage.setItem(ACTIVE_WALLET_KEY, activeWallet);
+      notifyBroadcast('participant_added', { address: newP.address });
+      pushParticipantToFirebase(newP);
+      showToast(`Registrasi berhasil! +${config.baseRewardPerUser} ${config.tokenSymbol} tercatat.`, 'success');
+      renderAll();
+    }
+
+    function openMission(id) {
+      const p = findParticipant(activeWallet);
+      if (!p) { showToast('Daftarkan atau hubungkan wallet terlebih dahulu.', 'warning'); openWalletModal(); return; }
+      const m = config.missions.find(x => x.id === id);
+      if (!m) return;
+      if (m.id === 'm-ref') {
+        copyText(`${location.origin}${location.pathname}?ref=${p.refCode}`, 'Tautan Referral');
+      } else if (m.url === '#faq') {
+        switchTab('faq');
+      } else if (m.url) {
+        window.open(m.url, '_blank', 'noopener,noreferrer');
+      }
+      missionOpened[id] = true;
+      showToast('Misi dibuka. Klik "Klaim Poin" untuk verifikasi.', 'info');
+      renderAll();
+    }
+
+    async function completeMission(id) {
+      const p = findParticipant(activeWallet);
+      if (!p) return;
+      if ((p.completedMissions || []).includes(id)) return;
+      const m = config.missions.find(x => x.id === id);
+      if (!m) return;
+      p.completedMissions = [...(p.completedMissions || []), id];
+      p.missionBonus = Number(p.missionBonus || 0) + Number(m.reward || 0);
+      p.merkleLeaf = await computeLeaf(p.address, getAllocation(p).total);
+      writeJson(STORAGE_KEYS.participants, participants);
+      notifyBroadcast('participant_updated', { address: p.address });
+      showToast(`Misi selesai! +${m.reward} ${config.tokenSymbol}`, 'success');
+      renderAll();
+    }
+
+    async function doCheckin() {
+      const p = findParticipant(activeWallet);
+      if (!p) { showToast('Hubungkan atau daftarkan wallet terlebih dahulu.', 'warning'); openWalletModal(); return; }
+      const today = new Date().toISOString().slice(0, 10);
+      if (p.lastCheckinDate === today) { showToast('Anda sudah check-in hari ini!', 'info'); return; }
+      const next = p.checkinStreak >= 7 ? 1 : Number(p.checkinStreak || 0) + 1;
+      const rew = CHECKIN_REWARDS[next - 1] || 5;
+      p.checkinStreak = next;
+      p.lastCheckinDate = today;
+      p.checkinBonus = Number(p.checkinBonus || 0) + rew;
+      p.merkleLeaf = await computeLeaf(p.address, getAllocation(p).total);
+      writeJson(STORAGE_KEYS.participants, participants);
+      notifyBroadcast('participant_updated', { address: p.address });
+      showToast(`Check-in Hari ${next} berhasil! +${rew} ${config.tokenSymbol}`, 'success');
+      renderAll();
+    }
+
+    async function doClaim() {
+      const p = findParticipant(activeWallet);
+      if (!p) { openWalletModal(); return; }
+      if (config.claimStatus !== 'open') { showToast(`Status klaim saat ini: ${config.claimStatus}.`, 'warning'); return; }
+      if (p.status !== 'eligible') { showToast(`Status wallet Anda (${p.status}) tidak memenuhi syarat klaim.`, 'error'); return; }
+      if (claims.some(c => c.address.toLowerCase() === p.address.toLowerCase())) { showToast('Wallet ini sudah melakukan klaim.', 'info'); return; }
+      const alloc = getAllocation(p);
+      const claimRec = {
+        id: 'clm_' + Date.now(),
+        address: p.address,
+        amount: alloc.total,
+        feeUSD: Number(config.claimFeeUSD || 0),
+        merkleLeaf: p.merkleLeaf,
+        claimedAt: new Date().toISOString()
+      };
+      claims.unshift(claimRec);
+      writeJson(STORAGE_KEYS.claims, claims);
+      notifyBroadcast('claim_added', { address: p.address });
+      showToast(`Klaim ${fmtNum(alloc.total)} ${config.tokenSymbol} berhasil dicatat!`, 'success');
+      renderAll();
+    }
+
+    function calcPendingReward(s) {
+      if (s.unstaked) return 0;
+      const elapsedSec = Math.max(0, (Date.now() - new Date(s.startedAt).getTime()) / 1000);
+      return (Number(s.amount) * (Number(s.apy) / 100) * elapsedSec) / (365 * 24 * 3600);
+    }
+
+    function doStake() {
+      if (!config.stakingEnabled) { showToast('Staking sedang dinonaktifkan sementara.', 'warning'); return; }
+      const p = findParticipant(activeWallet);
+      if (!p) { openWalletModal(); return; }
+      const amt = Number(stakeInputVal);
+      const alloc = getAllocation(p);
+      if (!amt || amt <= 0) { showToast('Masukkan jumlah token yang valid.', 'error'); return; }
+      if (amt > alloc.available) { showToast(`Saldo tersedia tidak cukup (${fmtNum(alloc.available)} ${config.tokenSymbol}).`, 'error'); return; }
+      const unlockAt = new Date(Date.now() + Number(config.lockDurationDays || 30) * 86400000).toISOString();
+      stakes.unshift({
+        id: 'stk_' + Date.now(),
+        address: p.address,
+        amount: amt,
+        apy: Number(config.stakingAPY || 18),
+        lockDays: Number(config.lockDurationDays || 30),
+        startedAt: new Date().toISOString(),
+        unlockAt,
+        unstaked: false
+      });
+      stakeInputVal = '';
+      writeJson(STORAGE_KEYS.stakes, stakes);
+      notifyBroadcast('stake_added', { address: p.address });
+      showToast(`Staking ${fmtNum(amt)} ${config.tokenSymbol} aktif!`, 'success');
+      renderAll();
+    }
+
+    function doUnstake(id) {
+      const s = stakes.find(x => x.id === id);
+      if (!s || s.unstaked) return;
+      s.unstaked = true;
+      writeJson(STORAGE_KEYS.stakes, stakes);
+      notifyBroadcast('stake_updated', { id });
+      showToast(`Unstake ${fmtNum(s.amount)} ${config.tokenSymbol} berhasil.`, 'success');
+      renderAll();
+    }
+
+    /* =========================================================================
+       RENDER CHROME & TABS
+    ========================================================================= */
+    function switchTab(id) {
+      activeTab = id;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function statusBadge(status) {
+      const map = {
+        upcoming: { label: 'SEGARA / PRE-TGE', cls: 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300' },
+        open: { label: 'KLAIM DIBUKA', cls: 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300' },
+        paused: { label: 'DIJEDA', cls: 'bg-amber-500/15 border-amber-400/40 text-amber-300' },
+        ended: { label: 'BERAKHIR', cls: 'bg-slate-500/20 border-slate-400/30 text-slate-300' }
+      };
+      const st = map[status] || map.upcoming;
+      return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-bold ${st.cls}"><span class="w-1.5 h-1.5 rounded-full bg-current"></span>${st.label}</span>`;
+    }
+
+    function renderChrome() {
+      document.title = `${config.projectName} — ${config.tokenName} (${config.tokenSymbol})`;
+      const ann = document.getElementById('announcement-bar');
+      if (config.announcementActive && config.announcement && !announcementDismissed) {
+        ann.classList.remove('hidden');
+        document.getElementById('announcement-text').textContent = config.announcement;
+      } else ann.classList.add('hidden');
+
+      const mo = document.getElementById('maintenance-overlay');
+      mo.classList.toggle('hidden', !config.maintenanceMode);
+      document.getElementById('maintenance-message').textContent = config.maintenanceMessage || 'Sistem sedang dalam pemeliharaan berkala.';
+
+      document.getElementById('hdr-project-name').textContent = config.projectName;
+      document.getElementById('hdr-token-symbol').textContent = config.tokenSymbol;
+      document.getElementById('hdr-network-short').textContent = config.networkName;
+      document.getElementById('hdr-wallet-label').textContent = activeWallet ? shortAddr(activeWallet) : 'Connect Wallet';
+
+      document.getElementById('nav-tabs').innerHTML = NAV_TABS.map(t => `
+        <button onclick="switchTab('${t.id}')" class="whitespace-nowrap px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold transition ${activeTab === t.id ? 'nav-active' : 'text-slate-400 hover:text-white hover:bg-white/5'}">${t.label}</button>
+      `).join('');
+
+      document.getElementById('ftr-brand').textContent = config.projectName;
+      document.getElementById('ftr-copy').textContent = config.projectName;
+      document.getElementById('ftr-token').textContent = `${config.tokenName} (${config.tokenSymbol})`;
+      document.getElementById('ftr-network').textContent = config.networkName;
+      document.getElementById('ftr-contract').textContent = config.contractAddress;
+      document.getElementById('ftr-sync-ver').textContent = `v${config.syncVersion || 1}`;
+    }
+
+    function updateCountdown() {
+      const diff = Math.max(0, new Date(config.launchDateISO).getTime() - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff / 3600000) % 24);
+      const m = Math.floor((diff / 60000) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      const pad = n => String(n).padStart(2, '0');
+      ['cd-d', 'cd-h', 'cd-m', 'cd-s'].forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = pad([d, h, m, s][i]);
+      });
+    }
+
+    /* =========================================================================
+       TAB VIEWS
+    ========================================================================= */
+    function renderBeranda() {
+      const poolTotal = Math.round((Number(config.totalSupply) * Number(config.airdropAllocationPct)) / 100);
+      const urlRef = new URLSearchParams(location.search).get('ref') || '';
+      return `
+      <div class="space-y-8 fade-up">
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-7 glass rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-5">${statusBadge(config.claimStatus)}</div>
+              <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.12] mb-4">${esc(config.projectName)} <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">${esc(config.tokenSymbol)}</span></h1>
+              <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mb-6">${esc(config.tagline)}. Daftarkan alamat publik Anda, selesaikan misi komunitas, dan siapkan klaim berbasis bukti Merkle SHA-256.</p>
+              <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400 mb-2">Hitung Mundur Menuju TGE (${new Date(config.launchDateISO).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })})</div>
+              <div class="grid grid-cols-4 gap-2 sm:gap-3 max-w-md mb-6">
+                ${[['cd-d','Hari'],['cd-h','Jam'],['cd-m','Menit'],['cd-s','Detik']].map(([id, lbl]) => `
+                  <div class="rounded-2xl bg-black/45 border border-white/10 p-3 text-center">
+                    <div id="${id}" class="font-mono text-xl sm:text-2xl font-bold text-emerald-400">00</div>
+                    <div class="text-[10px] sm:text-xs text-slate-400 font-semibold">${lbl}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <a href="#form-registrasi" class="btn-accent px-5 py-3 rounded-xl text-sm">Daftar Sekarang</a>
+              <button onclick="switchTab('explorer')" class="px-5 py-3 rounded-xl glass-soft hover:border-cyan-400/40 text-sm font-bold text-white transition">Cek Kelayakan</button>
+            </div>
+          </div>
+
+          <div id="form-registrasi" class="lg:col-span-5 glass rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-lg font-extrabold text-white">Registrasi Wallet</h2>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 font-mono text-xs font-bold text-emerald-300">+${config.baseRewardPerUser} ${config.tokenSymbol}</span>
+              </div>
+              <form onsubmit="handleRegisterSubmit(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Alamat Dompet Publik (EVM 0x... / Solana)</label>
+                  <input id="reg-addr" type="text" required value="${esc(activeWallet || '')}" placeholder="0x... atau Base58 Solana" class="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/10 focus:border-emerald-400 focus:outline-none font-mono text-xs text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Handle / Email <span class="text-slate-500 font-normal">(Opsional)</span></label>
+                  <input id="reg-handle" type="text" placeholder="@username atau email" class="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/10 focus:border-cyan-400 focus:outline-none text-xs text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Kode Referral <span class="text-slate-500 font-normal">(Opsional)</span></label>
+                  <input id="reg-ref" type="text" value="${esc(urlRef)}" placeholder="Contoh: NUSA-71C765" class="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/10 focus:border-cyan-400 focus:outline-none font-mono text-xs text-white uppercase" />
+                </div>
+                <button type="submit" ${!config.registrationOpen ? 'disabled' : ''} class="btn-accent w-full py-3 rounded-xl text-sm">${config.registrationOpen ? 'Daftar & Kunci Alokasi' : 'Pendaftaran Ditutup'}</button>
+              </form>
+            </div>
+            <p class="mt-4 pt-3 border-t border-white/10 text-[11px] text-slate-400">
+              <strong class="text-emerald-300">Anti-Scam Guard Aktif:</strong> Input seed phrase (12/24 kata) atau private key (64 hex) diblokir secara real-time.
+            </p>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+          ${[
+            ['Total Supply', fmtNum(config.totalSupply, 0), config.tokenSymbol],
+            [`Alokasi Airdrop (${config.airdropAllocationPct}%)`, fmtNum(poolTotal, 0), config.tokenSymbol],
+            ['Hadiah Dasar', fmtNum(config.baseRewardPerUser, 0), config.tokenSymbol],
+            ['Est. Harga TGE', fmtUsd(config.tokenPriceUSD, 3), 'USD / Token'],
+            ['Peserta Terdaftar', fmtNum(participants.length, 0), 'Wallet Publik']
+          ].map(([l, v, s]) => `
+            <div class="glass rounded-2xl p-4">
+              <div class="text-[11px] font-semibold text-slate-400 mb-1">${l}</div>
+              <div class="font-mono text-lg sm:text-xl font-bold text-white truncate">${v}</div>
+              <div class="text-[10px] text-emerald-400 mt-0.5">${s}</div>
+            </div>
+          `).join('')}
+        </section>
+      </div>`;
+    }
+
+    function renderMisi() {
+      const p = findParticipant(activeWallet);
+      const today = new Date().toISOString().slice(0, 10);
+      const checked = p && p.lastCheckinDate === today;
+      return `
+      <div class="space-y-6 fade-up">
+        <section class="glass rounded-3xl p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">Check-in Harian 7 Hari Berurutan</h2>
+              <p class="text-xs text-slate-400">Streak aktif: <span class="font-mono text-emerald-400 font-bold">${p ? p.checkinStreak : 0}/7 Hari</span></p>
+            </div>
+            <button onclick="doCheckin()" ${checked ? 'disabled' : ''} class="btn-accent px-5 py-2.5 rounded-xl text-xs sm:text-sm">${checked ? 'Sudah Check-in Hari Ini' : 'Check-in Sekarang'}</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+            ${CHECKIN_REWARDS.map((r, i) => {
+              const done = p && p.checkinStreak >= i + 1;
+              return `<div class="rounded-2xl p-3.5 text-center border ${done ? 'border-emerald-400/50 bg-emerald-500/15' : 'border-white/10 glass-soft'}">
+                <div class="text-[11px] text-slate-400 font-bold">Hari ${i + 1}</div>
+                <div class="font-mono text-base font-extrabold ${done ? 'text-emerald-300' : 'text-white'}">+${r}</div>
+                <div class="text-[10px] text-slate-400">${config.tokenSymbol}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6">
+          <h2 class="text-lg font-extrabold text-white mb-4">Misi Komunitas</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            ${config.missions.filter(m => m.enabled !== false).map(m => {
+              const done = p && (p.completedMissions || []).includes(m.id);
+              const opened = missionOpened[m.id];
+              return `<div class="rounded-2xl p-4 border flex flex-col justify-between gap-3 ${done ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-white/10 glass-soft'}">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-sm font-bold text-white">${esc(m.title)}</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[10px] font-bold">+${m.reward} ${config.tokenSymbol}</span>
+                  </div>
+                  <p class="text-xs text-slate-400">${esc(m.desc)}</p>
+                </div>
+                <div class="flex justify-end gap-2">
+                  ${done ? `<span class="text-xs font-bold text-emerald-400">✓ Selesai</span>` : `
+                    <button onclick="openMission('${m.id}')" class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/15 text-xs font-semibold text-white hover:bg-white/10">Kerjakan</button>
+                    <button onclick="completeMission('${m.id}')" ${!opened ? 'disabled' : ''} class="btn-accent px-3.5 py-2 rounded-xl text-xs">Klaim Poin</button>
+                  `}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </section>
+      </div>`;
+    }
+
+    function renderWallet() {
+      const p = findParticipant(activeWallet);
+      if (!p) {
+        return `<div class="glass rounded-3xl p-10 text-center max-w-lg mx-auto fade-up">
+          <h2 class="text-xl font-extrabold text-white mb-2">Wallet Belum Terhubung</h2>
+          <p class="text-sm text-slate-400 mb-5">Hubungkan atau daftarkan alamat dompet publik untuk memeriksa alokasi dan bukti Merkle SHA-256.</p>
+          <button onclick="openWalletModal()" class="btn-accent px-6 py-3 rounded-xl text-sm">Connect Wallet</button>
+        </div>`;
+      }
+      const a = getAllocation(p);
+      const userClaims = claims.filter(c => c.address.toLowerCase() === p.address.toLowerCase());
+      const alreadyClaimed = userClaims.length > 0;
+      const verifiedInRoot = merkle.root && (merkle.leaves || []).some(l => (l.address || '').toLowerCase() === p.address.toLowerCase());
+      return `
+      <div class="space-y-6 fade-up">
+        <section class="glass rounded-3xl p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="min-w-0">
+              <div class="text-xs text-slate-400 uppercase font-bold mb-1">Alamat Wallet Aktif</div>
+              <div class="font-mono text-sm sm:text-base font-bold text-white break-all">${esc(p.address)}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-bold uppercase ${p.status === 'eligible' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${esc(p.status)}</span>
+              <button onclick="copyText('${esc(p.refCode)}', 'Kode Referral')" class="px-3 py-1.5 rounded-lg glass-soft text-xs font-mono text-cyan-300">${esc(p.refCode)}</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-5">
+            ${[['Base', a.base], ['Misi', a.mission], ['Check-in', a.checkin], ['Referral', a.referral], ['Bonus Kustom', a.custom]].map(([l, v]) => `
+              <div class="rounded-xl glass-soft p-3.5"><div class="text-[11px] text-slate-400">${l}</div><div class="font-mono text-base font-bold text-white">${fmtNum(v)}</div></div>
+            `).join('')}
+          </div>
+          <div class="rounded-2xl border border-emerald-500/35 bg-emerald-500/10 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs text-emerald-200">Total Alokasi ${config.tokenSymbol}</div>
+              <div class="font-mono text-2xl font-extrabold text-emerald-400">${fmtNum(a.total)} ${config.tokenSymbol}</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">Estimasi Biaya Klaim: <strong>${Number(config.claimFeeUSD) > 0 ? fmtUsd(config.claimFeeUSD) : 'Gratis (Gasless)'}</strong></div>
+            </div>
+            <button onclick="doClaim()" ${alreadyClaimed || config.claimStatus !== 'open' || p.status !== 'eligible' ? 'disabled' : ''} class="btn-accent px-6 py-3 rounded-xl text-sm">
+              ${alreadyClaimed ? '✓ Sudah Diklaim' : config.claimStatus === 'open' ? 'Klaim Token Sekarang' : `Status: ${config.claimStatus.toUpperCase()}`}
+            </button>
+          </div>
+        </section>
+
+        <section class="glass rounded-3xl p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-white">Verifikasi Bukti Merkle SHA-256</h3>
+            <span class="text-xs font-bold ${verifiedInRoot ? 'text-emerald-400' : 'text-slate-400'}">${verifiedInRoot ? '✓ Terverifikasi di Snapshot' : 'Menunggu Snapshot Root'}</span>
+          </div>
+          <div class="rounded-xl bg-black/50 border border-white/10 p-3.5 font-mono text-xs break-all">
+            <div class="text-[10px] text-slate-500 mb-1">MERKLE LEAF (WALLET ANDA)</div>
+            <div class="text-cyan-300">${esc(p.merkleLeaf || '-')}</div>
+          </div>
+          <div class="rounded-xl bg-black/50 border border-white/10 p-3.5 font-mono text-xs break-all">
+            <div class="text-[10px] text-slate-500 mb-1">PUBLISHED MERKLE ROOT</div>
+            <div class="text-emerald-300">${esc(merkle.root || 'Belum dipublikasikan')}</div>
+          </div>
+        </section>
+      </div>`;
+    }
+
+    function renderStaking() {
+      const p = findParticipant(activeWallet);
+      const a = getAllocation(p);
+      const myStakes = p ? stakes.filter(s => s.address.toLowerCase() === p.address.toLowerCase() && !s.unstaked) : [];
+      return `
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 fade-up">
+        <div class="lg:col-span-5 glass rounded-3xl p-6 h-fit">
+          <h2 class="text-lg font-extrabold text-white mb-1">Staking Vault</h2>
+          <p class="text-xs text-slate-400 mb-4">Imbal hasil <strong class="text-emerald-400">${config.stakingAPY}% APY</strong> • Durasi kunci <strong>${config.lockDurationDays} hari</strong>.</p>
+          <div class="flex justify-between text-xs mb-1.5"><span class="text-slate-400">Saldo Tersedia</span><span class="font-mono text-white">${fmtNum(a.available)} ${config.tokenSymbol}</span></div>
+          <input type="number" min="0" step="any" value="${esc(stakeInputVal)}" oninput="stakeInputVal=this.value;" placeholder="0.00" class="w-full px-3.5 py-3 rounded-xl bg-black/45 border border-white/10 font-mono text-base text-white mb-4" />
+          <button onclick="doStake()" ${!config.stakingEnabled ? 'disabled' : ''} class="btn-accent w-full py-3 rounded-xl text-sm">${config.stakingEnabled ? 'Mulai Staking' : 'Staking Dinonaktifkan'}</button>
+        </div>
+        <div class="lg:col-span-7 glass rounded-3xl p-6">
+          <h3 class="text-base font-extrabold text-white mb-4">Posisi Staking Aktif</h3>
+          ${myStakes.length ? `<div class="space-y-3">
+            ${myStakes.map(s => `<div class="rounded-2xl glass-soft p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-bold text-white font-mono">${fmtNum(s.amount)} ${config.tokenSymbol} <span class="text-emerald-400">(${s.apy}% APY)</span></div>
+                <div class="text-xs text-cyan-300 font-mono mt-0.5">Live Reward: <span data-live-stk="${s.id}">+${calcPendingReward(s).toFixed(6)}</span> ${config.tokenSymbol}</div>
+              </div>
+              <button onclick="doUnstake('${s.id}')" class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/15 text-xs font-bold text-white hover:bg-white/10">Unstake</button>
+            </div>`).join('')}
+          </div>` : `<div class="text-xs text-slate-500 py-8 text-center">Belum ada posisi staking aktif pada wallet ini.</div>`}
+        </div>
+      </div>`;
+    }
+
+    function renderTokenomics() {
+      const r = 70, c = 2 * Math.PI * r;
+      let off = 0;
+      const segs = config.tokenomics || [];
+      const active = segs[activeDonutIdx] || segs[0] || { label: '', pct: 0, color: '#10b981', vesting: '' };
+      const circles = segs.map((s, idx) => {
+        const dash = (Number(s.pct) / 100) * c;
+        const el = `<circle class="donut-seg" cx="100" cy="100" r="${r}" fill="transparent" stroke="${s.color}" stroke-width="${idx === activeDonutIdx ? 24 : 18}" stroke-dasharray="${dash} ${c - dash}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)" onclick="activeDonutIdx=${idx}; renderAll();" onmouseenter="activeDonutIdx=${idx}; renderAll();"></circle>`;
+        off += dash; return el;
+      }).join('');
+      const pts = [[0, 120], [50, 108], [100, 96], [150, 82], [200, 68], [250, 56], [300, 44], [350, 34], [400, 26]].map(p => p.join(',')).join(' ');
+      return `
+      <div class="space-y-6 fade-up">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 glass rounded-3xl p-6 flex flex-col items-center">
+            <h2 class="text-lg font-extrabold text-white self-start mb-4">Alokasi Tokenomics</h2>
+            <svg viewBox="0 0 200 200" class="w-56 h-56">
+              ${circles}
+              <text x="100" y="96" text-anchor="middle" fill="#94a3b8" font-size="10">TOTAL SUPPLY</text>
+              <text x="100" y="114" text-anchor="middle" fill="#fff" font-size="15" font-weight="800" font-family="JetBrains Mono">${fmtNum(config.totalSupply / 1e6, 0)}M</text>
+            </svg>
+            <div class="w-full mt-4 rounded-xl glass-soft p-3.5 text-xs">
+              <div class="font-bold text-white flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${active.color}"></span>${esc(active.label)} (${active.pct}%)</div>
+              <div class="text-slate-400 mt-1">${esc(active.vesting || '')}</div>
+            </div>
+          </div>
+          <div class="lg:col-span-7 glass rounded-3xl p-6 space-y-4">
+            <h2 class="text-lg font-extrabold text-white">Rincian Distribusi</h2>
+            <div class="space-y-2.5">
+              ${segs.map((s, idx) => `<div onclick="activeDonutIdx=${idx}; renderAll();" class="cursor-pointer rounded-xl glass-soft p-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5"><span class="w-3 h-3 rounded-full" style="background:${s.color}"></span><div><div class="text-sm font-bold text-white">${esc(s.label)}</div><div class="text-[11px] text-slate-400">${esc(s.vesting || '')}</div></div></div>
+                <div class="font-mono text-sm font-bold text-emerald-400">${s.pct}%</div>
+              </div>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="glass rounded-3xl p-6">
+          <h3 class="text-base font-extrabold text-white mb-2">Kurva Vesting 24 Bulan</h3>
+          <svg viewBox="0 0 420 150" class="w-full h-40">
+            <polyline fill="none" stroke="#10b981" stroke-width="3" points="${pts}" />
+            <text x="10" y="142" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">TGE</text>
+            <text x="195" y="142" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">Bln 12</text>
+            <text x="372" y="142" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">Bln 24</text>
+          </svg>
+        </div>
+      </div>`;
+    }
+
+    function renderKalkulator() {
+      const pTge = Number(config.tokenPriceUSD || 0.02);
+      const scenarios = [
+        ['Konservatif (0.5x)', pTge * 0.5],
+        ['Target TGE (1x)', pTge],
+        ['Optimis (3x)', pTge * 3]
+      ];
+      const bnbPrice = 620;
+      const swapOut = swapPair === 'NUSA_USDT' ? swapInputVal * pTge : swapPair === 'USDT_NUSA' ? swapInputVal / pTge : (swapInputVal * pTge) / bnbPrice;
+      const outSym = swapPair === 'NUSA_USDT' ? 'USDT' : swapPair === 'USDT_NUSA' ? config.tokenSymbol : 'BNB';
+      return `
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 fade-up">
+        <section class="glass rounded-3xl p-6 space-y-4">
+          <h2 class="text-lg font-extrabold text-white">Kalkulator Valuasi ${config.tokenSymbol}</h2>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div><label class="text-slate-400 block mb-1">Jumlah ${config.tokenSymbol}</label><input type="number" value="${calcAmount}" oninput="calcAmount=Number(this.value||0); renderAll();" class="w-full px-3 py-2.5 rounded-xl bg-black/45 border border-white/10 font-mono text-white" /></div>
+            <div><label class="text-slate-400 block mb-1">Kurs USD → IDR</label><input type="number" value="${calcIdrRate}" oninput="calcIdrRate=Number(this.value||16200); renderAll();" class="w-full px-3 py-2.5 rounded-xl bg-black/45 border border-white/10 font-mono text-white" /></div>
+          </div>
+          <div class="space-y-2.5">
+            ${scenarios.map(([lbl, pr]) => `
+              <div class="rounded-xl glass-soft p-3.5 flex items-center justify-between">
+                <div><div class="text-xs font-bold text-white">${lbl}</div><div class="text-[11px] font-mono text-slate-400">${fmtUsd(pr, 3)} / token</div></div>
+                <div class="text-right font-mono"><div class="text-sm font-bold text-emerald-400">${fmtUsd(calcAmount * pr)}</div><div class="text-[11px] text-cyan-300">${fmtIdr(calcAmount * pr * calcIdrRate)}</div></div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+        <section class="glass rounded-3xl p-6 space-y-4">
+          <h2 class="text-lg font-extrabold text-white">Simulasi Swap DEX</h2>
+          <select onchange="swapPair=this.value; renderAll();" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0d1522] border border-white/10 text-xs font-bold text-white">
+            <option value="NUSA_USDT" ${swapPair === 'NUSA_USDT' ? 'selected' : ''}>${config.tokenSymbol} → USDT</option>
+            <option value="USDT_NUSA" ${swapPair === 'USDT_NUSA' ? 'selected' : ''}>USDT → ${config.tokenSymbol}</option>
+            <option value="NUSA_BNB" ${swapPair === 'NUSA_BNB' ? 'selected' : ''}>${config.tokenSymbol} → BNB</option>
+          </select>
+          <input type="number" value="${swapInputVal}" oninput="swapInputVal=Number(this.value||0); renderAll();" class="w-full px-3.5 py-3 rounded-xl bg-black/45 border border-white/10 font-mono text-lg text-white" />
+          <div class="rounded-2xl bg-black/50 border border-emerald-500/30 p-4 text-center">
+            <div class="text-xs text-slate-400">Estimasi Hasil Swap</div>
+            <div class="font-mono text-2xl font-extrabold text-emerald-400 mt-1">${fmtNum(swapOut, outSym === 'BNB' ? 6 : 2)} ${outSym}</div>
+          </div>
+        </section>
+      </div>`;
+    }
+
+    function renderExplorer() {
+      const q = explorerQuery.trim();
+      const found = q ? findParticipant(q) : null;
+      const topRef = [...participants].sort((a, b) => Number(b.referralCount || 0) - Number(a.referralCount || 0)).slice(0, 10);
+      return `
+      <div class="space-y-6 fade-up">
+        <section class="glass rounded-3xl p-6">
+          <h2 class="text-lg font-extrabold text-white mb-2">Pencarian Kelayakan & Inspektor Merkle</h2>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" value="${esc(explorerQuery)}" oninput="explorerQuery=this.value;" placeholder="Masukkan alamat 0x... atau Solana" class="flex-1 px-4 py-2.5 rounded-xl bg-black/45 border border-white/10 font-mono text-xs text-white" />
+            <button onclick="renderAll()" class="btn-accent px-5 py-2.5 rounded-xl text-xs">Periksa</button>
+          </div>
+          ${q ? (found ? `
+            <div class="mt-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs space-y-1.5">
+              <div class="flex justify-between"><span class="text-slate-300">Status</span><span class="font-bold text-emerald-300 uppercase">${esc(found.status)}</span></div>
+              <div class="flex justify-between"><span class="text-slate-300">Handle Publik</span><span class="font-mono text-white">${esc(maskHandle(found.handle))}</span></div>
+              <div class="flex justify-between"><span class="text-slate-300">Total Alokasi</span><span class="font-mono font-bold text-white">${fmtNum(getAllocation(found).total)} ${config.tokenSymbol}</span></div>
+              <div class="pt-2 border-t border-white/10 font-mono text-[11px] text-cyan-300 break-all">Leaf: ${esc(found.merkleLeaf)}</div>
+            </div>
+          ` : `<div class="mt-4 rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs text-rose-200">Alamat tidak ditemukan di daftar peserta.</div>`) : ''}
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <section class="glass rounded-3xl p-6">
+            <h3 class="text-base font-extrabold text-white mb-3">Leaderboard Top Referral</h3>
+            <div class="space-y-2 text-xs">
+              ${topRef.map((r, i) => `<div class="rounded-xl glass-soft p-3 flex items-center justify-between">
+                <span class="font-mono text-white">#${i + 1} ${shortAddr(r.address)} ${r.isDemo ? '<span class="text-[10px] text-slate-400">(Contoh)</span>' : ''}</span>
+                <span class="font-mono font-bold text-emerald-400">${r.referralCount || 0} Ref</span>
+              </div>`).join('')}
+            </div>
+          </section>
+          <section class="glass rounded-3xl p-6">
+            <h3 class="text-base font-extrabold text-white mb-3">Feed Klaim Terbaru</h3>
+            ${claims.length ? claims.slice(0, 8).map(c => `<div class="rounded-xl glass-soft p-3 mb-2 flex justify-between text-xs"><span class="font-mono text-white">${shortAddr(c.address)}</span><span class="font-mono text-emerald-400 font-bold">+${fmtNum(c.amount)} ${config.tokenSymbol}</span></div>`).join('') : `<div class="text-xs text-slate-500 py-8 text-center">Belum ada transaksi klaim tercatat.</div>`}
+          </section>
+        </div>
+      </div>`;
+    }
+
+    function renderFaq() {
+      return `
+      <div class="space-y-6 fade-up">
+        <section class="glass rounded-3xl p-6">
+          <h2 class="text-lg font-extrabold text-white mb-3">Checklist Keamanan Anti-Scam</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            ${[
+              'Tidak pernah meminta seed phrase (12/24 kata) atau private key.',
+              'Verifikasi URL resmi sebelum menghubungkan ekstensi wallet.',
+              'Semua bukti alokasi dapat diaudit via hash SHA-256.',
+              'Gunakan jaringan resmi sesuai konfigurasi aktif.'
+            ].map(item => `<div class="rounded-xl glass-soft p-3.5 flex items-start gap-2.5"><span class="text-emerald-400 font-bold">✓</span><span class="text-slate-200">${item}</span></div>`).join('')}
+          </div>
+        </section>
+        <section class="glass rounded-3xl p-6 space-y-2.5">
+          <h2 class="text-lg font-extrabold text-white mb-3">Pertanyaan Umum (FAQ)</h2>
+          ${(config.faqs || []).map(f => `<details class="group rounded-2xl glass-soft overflow-hidden">
+            <summary class="px-4 py-3.5 cursor-pointer font-bold text-xs sm:text-sm text-white flex items-center justify-between list-none">
+              <span>${esc(f.q)}</span><span class="text-emerald-400 group-open:rotate-45 transition text-lg leading-none">+</span>
+            </summary>
+            <div class="px-4 pb-4 pt-2 text-xs sm:text-sm text-slate-300 border-t border-white/5">${esc(f.a)}</div>
+          </details>`).join('')}
+        </section>
+      </div>`;
+    }
+
+    function renderAll() {
+      renderChrome();
+      const main = document.getElementById('app-main');
+      switch (activeTab) {
+        case 'beranda': main.innerHTML = renderBeranda(); break;
+        case 'misi': main.innerHTML = renderMisi(); break;
+        case 'wallet': main.innerHTML = renderWallet(); break;
+        case 'staking': main.innerHTML = renderStaking(); break;
+        case 'tokenomics': main.innerHTML = renderTokenomics(); break;
+        case 'kalkulator': main.innerHTML = renderKalkulator(); break;
+        case 'explorer': main.innerHTML = renderExplorer(); break;
+        case 'faq': main.innerHTML = renderFaq(); break;
+        default: main.innerHTML = renderBeranda();
+      }
+      updateCountdown();
+    }
+
+    /* =========================================================================
+       INIT
+    ========================================================================= */
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadAllFromStorage();
+      initRealtimeListeners();
+      renderAll();
+      tryFetchStaticConfig();
+      tryFetchFirebasePublic();
+
+      setInterval(updateCountdown, 1000);
+      setInterval(() => {
+        if (activeTab !== 'staking') return;
+        stakes.forEach(s => {
+          if (s.unstaked) return;
+          const el = document.querySelector(`[data-live-stk="${s.id}"]`);
+          if (el) el.textContent = `+${calcPendingReward(s).toFixed(6)}`;
+        });
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
