@@ -1,6 +1,6 @@
 {
-  "version": 48,
-  "updatedAt": "2026-12-29T07:20:46.303Z",
+  "version": 58,
+  "updatedAt": "2026-12-29T07:40:39.726Z",
   "projectName": "Nusa Airdrop",
   "tokenName": "NusaToken",
   "symbol": "$NUSA",
@@ -35,14 +35,14 @@
     "stakingDepositUsdtBep20": "0xdFA3B5eDAf59D78645C4ddA9b4aBf8499BCEa9D6"
   },
   "withdrawSwap": {
-    "withdrawEnabled": true,
+    "withdrawEnabled": false,
     "withdrawLabel": "Withdraw $NUSA ke Wallet",
     "withdrawOpenDateIso": "2027-02-15T08:00:00+07:00",
     "withdrawNetwork": "opBNB / BNB Smart Chain (BEP-20)",
     "withdrawMode": "MANUAL_QUEUE",
-    "withdrawMinAmount": 15000,
+    "withdrawMinAmount": 12000,
     "withdrawMaxAmount": 50000,
-    "withdrawDailyCap": 0,
+    "withdrawDailyCap": 100,
     "withdrawCooldownHours": 24,
     "withdrawFeeEnabled": true,
     "withdrawFeeAsset": "BNB",
@@ -59,12 +59,12 @@
     "swapRateSource": "CONFIG_PRICE",
     "swapCustomRateUsdt": 0.02,
     "effectiveRateUsdt": 0.02,
-    "swapMinAmount": 15000,
+    "swapMinAmount": 12000,
     "swapMaxAmount": 100000,
     "swapSlippagePct": 1,
     "swapFeePct": 0.5,
-    "swapFeeUsd": 0.1,
-    "swapLiquidityUsdt": 0,
+    "swapFeeUsd": 1,
+    "swapLiquidityUsdt": 3452000,
     "swapUsdtContract": "",
     "swapDexUrl": "",
     "swapDisabledMessage": "Swap $NUSA ke USDT akan aktif saat likuiditas dibuka.",
@@ -144,30 +144,6 @@
       "pct": 5,
       "color": "#64748b",
       "vesting": "Multisig komunitas"
-    },
-    {
-      "label": "Pos Baru",
-      "pct": 0,
-      "color": "#64748b",
-      "vesting": "-"
-    },
-    {
-      "label": "Pos Baru",
-      "pct": 0,
-      "color": "#64748b",
-      "vesting": "-"
-    },
-    {
-      "label": "Pos Baru",
-      "pct": 0,
-      "color": "#64748b",
-      "vesting": "-"
-    },
-    {
-      "label": "Pos Baru",
-      "pct": 0,
-      "color": "#64748b",
-      "vesting": "-"
     }
   ],
   "tasks": [
