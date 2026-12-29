@@ -976,5 +976,770 @@
   }, 20000);
 })();
 </script>
+  <!-- ===== NUSA WD & SWAP USDT INTEGRATION (SYNC WITH NUSA CONTROL v6) ===== -->
+<script>
+(() => {
+  'use strict';
+
+  /* ===== PENGATURAN RINGAN ===== */
+  const SETTINGS = {
+    configUrl: './nusa-public-config.json',
+    githubIssueRepo: 'nusa-token-id/NUSA-TOKEN-', // Target antrian jika mode = GITHUB_ISSUE
+    refreshIntervalMs: 60000,                   // Refresh config otomatis tiap 60 detik
+    respectOpenDate: false,                     // true = kunci otomatis jika jadwal ISO belum tiba
+    hostSelector: '#nusaWdSwapHost',            // Optional: tempatkan <div id="nusaWdSwapHost"></div> di menu Wallet
+    autoMountIfNoHost: true,                    // Buat kartu WD & Swap otomatis jika #nusaWdSwapHost belum ada
+    wdButtonSelectors: ['[data-nusa-wd]', '#btnWithdraw', '#btnWd', '#btnOpenWithdraw'],
+    swapButtonSelectors: ['[data-nusa-swap]', '#btnSwapUsdt', '#btnSwap', '#btnOpenSwap']
+  };
+
+  const K_WD_HIST = 'nusa_wd_history_v1';
+  const K_SWAP_HIST = 'nusa_swap_history_v1';
+
+  const DEFAULT_WS = {
+    withdrawEnabled: false,
+    withdrawLabel: 'Withdraw $NUSA ke Wallet',
+    withdrawOpenDateIso: '',
+    withdrawNetwork: 'opBNB / BNB Smart Chain (BEP-20)',
+    withdrawMode: 'MANUAL_QUEUE',
+    withdrawMinAmount: 100,
+    withdrawMaxAmount: 50000,
+    withdrawDailyCap: 0,
+    withdrawCooldownHours: 24,
+    withdrawFeeEnabled: true,
+    withdrawFeeAsset: 'BNB',
+    withdrawFeeUsd: 0.1,
+    withdrawFeePct: 0,
+    withdrawRequireEligible: true,
+    withdrawRequireTasks: false,
+    withdrawDisabledMessage: 'Fitur Withdraw belum dibuka. Pantau jadwal resmi TGE.',
+
+    swapEnabled: false,
+    swapLabel: 'Swap $NUSA ke USDT',
+    swapOpenDateIso: '',
+    swapMode: 'INTERNAL_RATE',
+    swapOutputNetwork: 'BEP-20 (BSC)',
+    swapRateSource: 'CONFIG_PRICE',
+    swapCustomRateUsdt: 0.02,
+    effectiveRateUsdt: 0.02,
+    swapMinAmount: 100,
+    swapMaxAmount: 100000,
+    swapSlippagePct: 1,
+    swapFeePct: 0.5,
+    swapFeeUsd: 0.1,
+    swapLiquidityUsdt: 0,
+    swapUsdtContract: '',
+    swapDexUrl: '',
+    swapDisabledMessage: 'Swap $NUSA ke USDT akan aktif saat likuiditas dibuka.',
+
+    hideWhenDisabled: false,
+    announcementText: ''
+  };
+
+  const state = {
+    cfg: {
+      symbol: '$NUSA',
+      contractAddress: '',
+      economics: { tokenPriceUsd: 0.02, baseAllocation: 200, referralReward: 50, withdrawFeeUsd: 0.1, feeReceiverBnb: '' },
+      allowlist: [],
+      tasks: []
+    },
+    ws: { ...DEFAULT_WS },
+    loaded: false,
+    loadError: '',
+    ctx: {
+      wallet: '',
+      balance: null,
+      tasksCompleted: null,
+      onBalanceChange: null
+    }
+  };
+
+  const boundNodes = new WeakSet();
+  let hostMounted = false;
+  let lastTicketText = '';
+
+  /* ===== UTILITIES ===== */
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (n, d = 0) => Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmtAuto = (n, maxD = 4) => Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: maxD });
+  const shortAddr = a => a && a.length > 12 ? `${a.slice(0, 6)}...${a.slice(-4)}` : (a || '-');
+
+  function safeExternalUrl(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    try {
+      const u = new URL(s);
+      return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function readList(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '[]') || []; } catch { return []; }
+  }
+  function saveList(key, list) {
+    try { localStorage.setItem(key, JSON.stringify(list.slice(0, 100))); } catch {}
+  }
+
+  function copyText(txt) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(txt).then(() => toast('Disalin ke clipboard')).catch(() => fallbackCopy(txt));
+    } else {
+      fallbackCopy(txt);
+    }
+  }
+  function fallbackCopy(txt) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Disalin ke clipboard'); } catch { toast('Salin manual teks di layar'); }
+    document.body.removeChild(ta);
+  }
+
+  function toast(msg) {
+    let el = document.getElementById('nwsToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'nwsToast';
+      el.className = 'nws-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
+  }
+
+  /* ===== INJECT SCOPED CSS ===== */
+  function injectStyles() {
+    if (document.getElementById('nwsStyle')) return;
+    const st = document.createElement('style');
+    st.id = 'nwsStyle';
+    st.textContent = `
+      .nws-card { background:#111622; border:1px solid #263044; border-radius:14px; padding:16px; margin:16px auto; max-width:960px; color:#f1f5f9; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; font-size:13.5px; line-height:1.45; }
+      .nws-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+      .nws-head h3 { margin:0; font-size:15.5px; color:#f8fafc; }
+      .nws-mut { color:#94a3b8; font-size:12px; }
+      .nws-mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-all; }
+      .nws-note { padding:9px 11px; border-radius:9px; font-size:12.5px; margin-bottom:10px; border:1px solid #2b4560; background:rgba(56,189,248,0.1); color:#bae6fd; }
+      .nws-note.warn { border-color:rgba(245,158,11,0.45); background:rgba(245,158,11,0.12); color:#fde68a; }
+      .nws-note.err { border-color:rgba(239,68,68,0.45); background:rgba(239,68,68,0.12); color:#fecaca; }
+      .nws-note.ok { border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.12); color:#a7f3d0; }
+      .nws-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+      @media (max-width:640px){ .nws-actions { grid-template-columns:1fr; } }
+      .nws-btn { border:1px solid transparent; border-radius:11px; padding:12px 15px; font:600 13.5px system-ui,sans-serif; cursor:pointer; display:flex; flex-direction:column; align-items:flex-start; gap:3px; text-align:left; transition:.16s; width:100%; }
+      .nws-btn small { font-weight:500; font-size:11.5px; opacity:.88; }
+      .nws-btn.wd { background:linear-gradient(135deg,#10b981,#059669); color:#042116; border-color:#34d399; }
+      .nws-btn.sw { background:linear-gradient(135deg,#38bdf8,#0284c7); color:#061b28; border-color:#7dd3fc; }
+      .nws-btn:hover:not(:disabled){ filter:brightness(1.06); transform:translateY(-1px); }
+      .nws-btn:disabled { background:#1d2432; border-color:#334155; color:#64748b; cursor:not-allowed; transform:none; }
+      .nws-mini-btn { border:1px solid #334155; background:#1c2333; color:#e2e8f0; border-radius:8px; padding:7px 11px; font:600 12px system-ui,sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
+      .nws-mini-btn:hover { border-color:#38bdf8; }
+      .nws-mini-btn.pri { background:#10b981; border-color:#10b981; color:#042116; }
+      .nws-mini-btn.info { background:#38bdf8; border-color:#38bdf8; color:#061b28; }
+      .nws-badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:700; border:1px solid #334155; background:#1c2333; color:#94a3b8; }
+      .nws-badge.ok { color:#6ee7b7; border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.12); }
+      .nws-badge.off { color:#fca5a5; border-color:rgba(239,68,68,0.45); background:rgba(239,68,68,0.12); }
+      .nws-modal-bg { position:fixed; inset:0; background:rgba(2,6,23,0.78); display:none; place-items:center; z-index:9990; padding:14px; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+      .nws-modal-bg.open { display:grid; }
+      .nws-modal { width:100%; max-width:520px; max-height:90vh; overflow-y:auto; background:#111622; color:#f1f5f9; border:1px solid #2a354b; border-radius:15px; padding:18px; }
+      .nws-field { margin-bottom:10px; }
+      .nws-field label { display:block; font-size:11.5px; color:#94a3b8; font-weight:600; margin-bottom:4px; }
+      .nws-input { width:100%; box-sizing:border-box; background:#090d16; border:1px solid #2a354b; color:#f8fafc; border-radius:9px; padding:9px 11px; font:inherit; outline:none; }
+      .nws-input:focus { border-color:#38bdf8; }
+      .nws-summary { background:#0b101b; border:1px solid #242f44; border-radius:10px; padding:11px; font-size:12.5px; line-height:1.65; margin:10px 0; }
+      .nws-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+      .nws-toast { position:fixed; bottom:18px; right:18px; z-index:9999; background:#1c2333; color:#f8fafc; border:1px solid #38bdf8; border-radius:9px; padding:9px 14px; font:600 12.5px system-ui,sans-serif; display:none; max-width:90vw; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  /* ===== PERHITUNGAN & VALIDASI (MATCH NUSA CONTROL v6) ===== */
+  function getEffectiveRate() {
+    const ws = state.ws;
+    if (ws.swapRateSource === 'CUSTOM_RATE') {
+      return Math.max(0, Number(ws.swapCustomRateUsdt || 0));
+    }
+    const cfgPrice = Number(state.cfg.economics?.tokenPriceUsd);
+    if (Number.isFinite(cfgPrice) && cfgPrice > 0) return cfgPrice;
+    return Math.max(0, Number(ws.effectiveRateUsdt || 0));
+  }
+
+  function isScheduleFuture(iso) {
+    if (!iso) return false;
+    const t = Date.parse(iso);
+    return Number.isFinite(t) && t > Date.now();
+  }
+
+  function isWdActive() {
+    if (!state.ws.withdrawEnabled) return false;
+    if (SETTINGS.respectOpenDate && isScheduleFuture(state.ws.withdrawOpenDateIso)) return false;
+    return true;
+  }
+
+  function isSwapActive() {
+    if (!state.ws.swapEnabled) return false;
+    if (SETTINGS.respectOpenDate && isScheduleFuture(state.ws.swapOpenDateIso)) return false;
+    return true;
+  }
+
+  function formatIsoShort(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+  }
+
+  function totalOfParticipant(p) {
+    const eco = state.cfg.economics || {};
+    return Number(p.base ?? eco.baseAllocation ?? 0)
+      + Number(p.misi || 0)
+      + Number(p.checkin || 0)
+      + Number(p.referralCount || 0) * Number(eco.referralReward || 0)
+      + Number(p.bonus || 0);
+  }
+
+  function findAllowlistEntry(wallet) {
+    const w = String(wallet || '').trim().toLowerCase();
+    if (!w) return null;
+    return (state.cfg.allowlist || []).find(p => String(p.wallet || '').trim().toLowerCase() === w) || null;
+  }
+
+  function checkTasksDone() {
+    if (typeof state.ctx.tasksCompleted === 'boolean') return state.ctx.tasksCompleted;
+    if (Array.isArray(state.ctx.tasksCompleted)) {
+      const reqIds = (state.cfg.tasks || []).filter(t => t.active !== false && t.required).map(t => t.id);
+      return reqIds.every(id => state.ctx.tasksCompleted.includes(id));
+    }
+    return null; // belum dihubungkan dari JS web utama
+  }
+
+  function getLastWdTs(wallet) {
+    const w = String(wallet || '').trim().toLowerCase();
+    const hit = readList(K_WD_HIST).find(x => String(x.wallet || '').toLowerCase() === w);
+    return hit ? Date.parse(hit.createdAt) || 0 : 0;
+  }
+
+  function calcWd(amt) {
+    const ws = state.ws;
+    const feeOn = !!ws.withdrawFeeEnabled;
+    const feePct = feeOn ? Math.max(0, Number(ws.withdrawFeePct || 0)) : 0;
+    const feeUsd = feeOn ? Math.max(0, Number(ws.withdrawFeeUsd ?? state.cfg.economics?.withdrawFeeUsd ?? 0)) : 0;
+    const feePctAmt = amt * (feePct / 100);
+    const netToken = Math.max(0, amt - feePctAmt);
+    return { feeOn, feePct, feeUsd, feePctAmt, netToken };
+  }
+
+  function calcSwap(amt) {
+    const ws = state.ws;
+    const rate = getEffectiveRate();
+    const grossUsdt = amt * rate;
+    const feePct = Math.max(0, Number(ws.swapFeePct || 0));
+    const feePctUsdt = grossUsdt * (feePct / 100);
+    const flatFeeUsd = Math.max(0, Number(ws.swapFeeUsd || 0));
+    const netUsdt = Math.max(0, grossUsdt - feePctUsdt - flatFeeUsd);
+    const slippagePct = Math.max(0, Number(ws.swapSlippagePct || 0));
+    const minReceive = netUsdt * (1 - slippagePct / 100);
+    return { rate, grossUsdt, feePct, feePctUsdt, flatFeeUsd, netUsdt, slippagePct, minReceive };
+  }
+
+  /* ===== FETCH CONFIG ===== */
+  async function loadConfig(silent = false) {
+    try {
+      const sep = SETTINGS.configUrl.includes('?') ? '&' : '?';
+      const r = await fetch(`${SETTINGS.configUrl}${sep}t=${Date.now()}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data = await r.json();
+      state.cfg = {
+        ...state.cfg,
+        ...data,
+        economics: { ...(state.cfg.economics || {}), ...(data.economics || {}) },
+        allowlist: Array.isArray(data.allowlist) ? data.allowlist : [],
+        tasks: Array.isArray(data.tasks) ? data.tasks : []
+      };
+      state.ws = { ...DEFAULT_WS, ...(data.withdrawSwap || {}) };
+      if (data.withdrawSwap && data.withdrawSwap.withdrawFeeUsd === undefined && data.economics?.withdrawFeeUsd !== undefined) {
+        state.ws.withdrawFeeUsd = Number(data.economics.withdrawFeeUsd || 0);
+      }
+      state.loaded = true;
+      state.loadError = '';
+      if (!silent) applyAll();
+    } catch (e) {
+      state.loadError = e.message || 'Gagal memuat config';
+      if (!silent) applyAll();
+    }
+  }
+
+  /* ===== RENDER PANEL & BIND TOMBOL EXISTING ===== */
+  function ensureModalRoot() {
+    let bg = document.getElementById('nwsModalBg');
+    if (bg) return bg;
+    bg = document.createElement('div');
+    bg.id = 'nwsModalBg';
+    bg.className = 'nws-modal-bg';
+    bg.innerHTML = `
+      <div class="nws-modal" role="dialog" aria-modal="true">
+        <div class="nws-head">
+          <h3 id="nwsModalTitle">Modal</h3>
+          <button type="button" class="nws-mini-btn" id="nwsModalClose">Tutup</button>
+        </div>
+        <div id="nwsModalBody"></div>
+      </div>`;
+    document.body.appendChild(bg);
+    bg.addEventListener('click', e => { if (e.target === bg) closeModal(); });
+    bg.querySelector('#nwsModalClose').addEventListener('click', closeModal);
+    return bg;
+  }
+
+  function openModal(title, html) {
+    const bg = ensureModalRoot();
+    bg.querySelector('#nwsModalTitle').textContent = title;
+    bg.querySelector('#nwsModalBody').innerHTML = html;
+    bg.classList.add('open');
+  }
+  function closeModal() {
+    const bg = document.getElementById('nwsModalBg');
+    if (bg) bg.classList.remove('open');
+  }
+
+  function hasCustomButtonsInDom() {
+    const sels = [...SETTINGS.wdButtonSelectors, ...SETTINGS.swapButtonSelectors];
+    return sels.some(s => document.querySelector(s));
+  }
+
+  function ensureCardHost() {
+    let host = document.querySelector(SETTINGS.hostSelector);
+    if (!host && SETTINGS.autoMountIfNoHost && !hasCustomButtonsInDom()) {
+      host = document.createElement('section');
+      host.id = 'nusaWdSwapHost';
+      const anchor = document.querySelector('main') || document.body;
+      anchor.appendChild(host);
+    }
+    if (!host) return null;
+    if (!hostMounted) {
+      host.innerHTML = `
+        <div class="nws-card" id="nwsCard">
+          <div class="nws-head">
+            <div>
+              <h3>Withdraw & Swap ke USDT</h3>
+              <div class="nws-mut" id="nwsSubMeta">Status tersinkron dengan panel admin</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <span class="nws-badge" id="nwsWdBadge">WD: OFF</span>
+              <span class="nws-badge" id="nwsSwBadge">Swap: OFF</span>
+              <button type="button" class="nws-mini-btn" id="nwsRefreshBtn">Refresh</button>
+            </div>
+          </div>
+          <div id="nwsNoticeArea"></div>
+          <div class="nws-actions" id="nwsBtnGrid">
+            <button type="button" class="nws-btn wd" id="nwsInternalWdBtn"></button>
+            <button type="button" class="nws-btn sw" id="nwsInternalSwapBtn"></button>
+          </div>
+          <div class="nws-mut" id="nwsFooterInfo" style="margin-top:9px;"></div>
+        </div>`;
+      host.querySelector('#nwsRefreshBtn').onclick = () => loadConfig(false).then(() => toast('Status WD & Swap diperbarui'));
+      host.querySelector('#nwsInternalWdBtn').onclick = () => openWithdrawModal();
+      host.querySelector('#nwsInternalSwapBtn').onclick = () => openSwapModal();
+      hostMounted = true;
+    }
+    return host;
+  }
+
+  function bindExistingButtons() {
+    const wdOn = isWdActive();
+    const swOn = isSwapActive();
+    const hide = !!state.ws.hideWhenDisabled;
+    const sym = state.cfg.symbol || '$NUSA';
+    const rate = getEffectiveRate();
+
+    SETTINGS.wdButtonSelectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(btn => {
+        btn.textContent = state.ws.withdrawLabel || `Withdraw ${sym}`;
+        btn.style.display = (!wdOn && hide) ? 'none' : '';
+        btn.disabled = !wdOn;
+        btn.title = wdOn ? `Min ${fmt(state.ws.withdrawMinAmount)} ${sym}` : (state.ws.withdrawDisabledMessage || 'WD nonaktif');
+        btn.dataset.nusaActive = wdOn ? '1' : '0';
+        if (!boundNodes.has(btn)) {
+          btn.addEventListener('click', ev => {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            if (!isWdActive()) { toast(state.ws.withdrawDisabledMessage || 'Fitur Withdraw belum dibuka.'); return; }
+            openWithdrawModal();
+          }, true);
+          boundNodes.add(btn);
+        }
+      });
+    });
+
+    SETTINGS.swapButtonSelectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(btn => {
+        btn.textContent = state.ws.swapLabel || `Swap ${sym} ke USDT`;
+        btn.style.display = (!swOn && hide) ? 'none' : '';
+        btn.disabled = !swOn;
+        btn.title = swOn ? `1 ${sym} ≈ $${fmtAuto(rate, 4)} USDT` : (state.ws.swapDisabledMessage || 'Swap nonaktif');
+        btn.dataset.nusaActive = swOn ? '1' : '0';
+        if (!boundNodes.has(btn)) {
+          btn.addEventListener('click', ev => {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            if (!isSwapActive()) { toast(state.ws.swapDisabledMessage || 'Fitur Swap belum dibuka.'); return; }
+            openSwapModal();
+          }, true);
+          boundNodes.add(btn);
+        }
+      });
+    });
+  }
+
+  function applyAll() {
+    const ws = state.ws;
+    const wdOn = isWdActive();
+    const swOn = isSwapActive();
+    const hide = !!ws.hideWhenDisabled;
+    const sym = state.cfg.symbol || '$NUSA';
+    const rate = getEffectiveRate();
+
+    bindExistingButtons();
+    const host = ensureCardHost();
+    if (!host) return;
+
+    const wdBadge = host.querySelector('#nwsWdBadge');
+    const swBadge = host.querySelector('#nwsSwBadge');
+    wdBadge.textContent = `WD: ${wdOn ? 'ON' : 'OFF'}`;
+    wdBadge.className = `nws-badge ${wdOn ? 'ok' : 'off'}`;
+    swBadge.textContent = `Swap: ${swOn ? 'ON' : 'OFF'}`;
+    swBadge.className = `nws-badge ${swOn ? 'ok' : 'off'}`;
+
+    const notes = [];
+    if (state.loadError) notes.push(`<div class="nws-note warn">Belum dapat membaca <code>nusa-public-config.json</code> (${esc(state.loadError)}). Tombol dikunci sementara.</div>`);
+    if (ws.announcementText) notes.push(`<div class="nws-note">${esc(ws.announcementText)}</div>`);
+    if (!wdOn && !hide && ws.withdrawDisabledMessage) notes.push(`<div class="nws-note warn"><b>Withdraw:</b> ${esc(ws.withdrawDisabledMessage)}</div>`);
+    if (!swOn && !hide && ws.swapDisabledMessage) notes.push(`<div class="nws-note warn"><b>Swap USDT:</b> ${esc(ws.swapDisabledMessage)}</div>`);
+    if (wdOn && isScheduleFuture(ws.withdrawOpenDateIso)) notes.push(`<div class="nws-note">Jadwal buka WD resmi: <b>${esc(formatIsoShort(ws.withdrawOpenDateIso))}</b></div>`);
+    if (swOn && isScheduleFuture(ws.swapOpenDateIso)) notes.push(`<div class="nws-note">Jadwal buka Swap resmi: <b>${esc(formatIsoShort(ws.swapOpenDateIso))}</b></div>`);
+    host.querySelector('#nwsNoticeArea').innerHTML = notes.join('');
+
+    const bWd = host.querySelector('#nwsInternalWdBtn');
+    const bSw = host.querySelector('#nwsInternalSwapBtn');
+
+    bWd.style.display = (!wdOn && hide) ? 'none' : '';
+    bWd.disabled = !wdOn;
+    bWd.innerHTML = `${wdOn ? '' : '&#128274; '}<span>${esc(ws.withdrawLabel || `Withdraw ${sym}`)}</span><small>${
+      wdOn
+        ? `${esc(ws.withdrawNetwork)} · Min ${fmt(ws.withdrawMinAmount)} ${esc(sym)}`
+        : (ws.withdrawOpenDateIso ? `Jadwal: ${esc(formatIsoShort(ws.withdrawOpenDateIso))}` : 'Belum dibuka')
+    }</small>`;
+
+    bSw.style.display = (!swOn && hide) ? 'none' : '';
+    bSw.disabled = !swOn;
+    bSw.innerHTML = `${swOn ? '' : '&#128274; '}<span>${esc(ws.swapLabel || `Swap ${sym} ke USDT`)}</span><small>${
+      swOn
+        ? (ws.swapMode === 'EXTERNAL_DEX' ? `DEX Eksternal · ${esc(ws.swapOutputNetwork)}` : `1 ${esc(sym)} ≈ $${fmtAuto(rate, 4)} USDT · Fee ${Number(ws.swapFeePct || 0)}%`)
+        : (ws.swapOpenDateIso ? `Jadwal: ${esc(formatIsoShort(ws.swapOpenDateIso))}` : 'Belum dibuka')
+    }</small>`;
+
+    const bothHidden = hide && !wdOn && !swOn;
+    host.querySelector('#nwsBtnGrid').style.display = bothHidden ? 'none' : '';
+    host.querySelector('#nwsFooterInfo').textContent = state.loaded
+      ? `Config live v${state.cfg.version ?? '-'} · Diperbarui otomatis setiap ${Math.round(SETTINGS.refreshIntervalMs / 1000)} detik.`
+      : 'Menunggu konfigurasi publik.';
+  }
+
+  /* ===== MODAL WITHDRAW (WD) ===== */
+  function openWithdrawModal() {
+    if (!isWdActive()) { toast(state.ws.withdrawDisabledMessage || 'Fitur Withdraw belum dibuka.'); return; }
+    const ws = state.ws;
+    const sym = state.cfg.symbol || '$NUSA';
+    const feeReceiver = state.cfg.economics?.feeReceiverBnb || '';
+    const defaultWallet = state.ctx.wallet || '';
+    const modeLabel = {
+      MANUAL_QUEUE: 'Antrian Verifikasi Admin',
+      GITHUB_ISSUE: 'Kirim Tiket ke GitHub Issue',
+      CONTRACT_DIRECT: 'Smart Contract On-Chain'
+    }[ws.withdrawMode] || ws.withdrawMode;
+
+    openModal(ws.withdrawLabel || `Withdraw ${sym}`, `
+      <div class="nws-mut" style="margin-bottom:10px;">
+        Jaringan: <b>${esc(ws.withdrawNetwork)}</b> · Mode: <b>${esc(modeLabel)}</b>
+        ${ws.withdrawDailyCap > 0 ? ` · Batas harian global: <b>${fmt(ws.withdrawDailyCap)} ${esc(sym)}</b>` : ''}
+      </div>
+      <div class="nws-field">
+        <label>Alamat Wallet Penerima (${esc(ws.withdrawNetwork)})</label>
+        <input class="nws-input nws-mono" id="nwsWdWallet" value="${esc(defaultWallet)}" placeholder="0x..." />
+      </div>
+      <div class="nws-field">
+        <label>Jumlah ${esc(sym)} (Min ${fmt(ws.withdrawMinAmount)}${ws.withdrawMaxAmount > 0 ? ` · Max ${fmt(ws.withdrawMaxAmount)}` : ''})</label>
+        <input class="nws-input" id="nwsWdAmt" type="number" min="0" value="${esc(Math.max(0, Number(ws.withdrawMinAmount || 0)))}" />
+      </div>
+      <div class="nws-summary" id="nwsWdCalc"></div>
+      ${ws.withdrawFeeEnabled && feeReceiver ? `
+        <div class="nws-note" style="margin-bottom:10px;">
+          Alamat penerima biaya (${esc(ws.withdrawFeeAsset)}): <span class="nws-mono" id="nwsFeeAddr">${esc(feeReceiver)}</span>
+          <button type="button" class="nws-mini-btn" id="nwsCopyFeeAddr" style="margin-top:6px;">Salin Alamat Fee</button>
+        </div>` : ''}
+      <div id="nwsWdStatus"></div>
+      <div class="nws-row" style="margin-top:10px;">
+        <button type="button" class="nws-mini-btn pri" id="nwsWdSubmit">${
+          ws.withdrawMode === 'GITHUB_ISSUE' ? 'Buka & Kirim GitHub Issue' :
+          ws.withdrawMode === 'CONTRACT_DIRECT' ? 'Eksekusi Withdraw On-Chain' : 'Buat Tiket Pengajuan WD'
+        }</button>
+        <button type="button" class="nws-mini-btn" id="nwsWdCopyTicket" style="display:none;">Salin Tiket</button>
+      </div>
+    `);
+
+    const copyBtn = document.getElementById('nwsCopyFeeAddr');
+    if (copyBtn) copyBtn.onclick = () => copyText(feeReceiver);
+
+    const updateCalc = () => {
+      const amt = Math.max(0, Number(document.getElementById('nwsWdAmt').value || 0));
+      const w = document.getElementById('nwsWdWallet').value.trim();
+      const c = calcWd(amt);
+      const entry = findAllowlistEntry(w);
+      const eligTxt = !w ? '-' : (entry ? `${entry.status || 'ELIGIBLE'} (Total alokasi: ${fmt(totalOfParticipant(entry))} ${sym})` : 'Belum terdaftar di allowlist');
+      document.getElementById('nwsWdCalc').innerHTML = `
+        <div>Terima bersih: <b style="color:#6ee7b7">${fmtAuto(c.netToken, 2)} ${esc(sym)}</b></div>
+        <div>Biaya operasional: <b>${c.feeOn ? `$${fmtAuto(c.feeUsd, 2)} (${esc(ws.withdrawFeeAsset)})${c.feePct > 0 ? ` + ${c.feePct}% (${fmtAuto(c.feePctAmt, 2)} ${esc(sym)})` : ''}` : 'Gratis'}</b></div>
+        ${ws.withdrawRequireEligible ? `<div>Status Allowlist: <b>${esc(eligTxt)}</b></div>` : ''}
+        ${ws.withdrawCooldownHours > 0 ? `<div>Cooldown antar WD: <b>${ws.withdrawCooldownHours} jam</b></div>` : ''}
+      `;
+    };
+    document.getElementById('nwsWdAmt').oninput = updateCalc;
+    document.getElementById('nwsWdWallet').oninput = updateCalc;
+    updateCalc();
+
+    document.getElementById('nwsWdCopyTicket').onclick = () => copyText(lastTicketText);
+
+    document.getElementById('nwsWdSubmit').onclick = async () => {
+      const statusEl = document.getElementById('nwsWdStatus');
+      const w = document.getElementById('nwsWdWallet').value.trim();
+      const amt = Math.max(0, Number(document.getElementById('nwsWdAmt').value || 0));
+      const c = calcWd(amt);
+      const fail = msg => { statusEl.innerHTML = `<div class="nws-note err">${esc(msg)}</div>`; };
+
+      if (!/^0x[a-fA-F0-9]{40}$/.test(w)) return fail('Masukkan alamat wallet EVM yang valid (0x... 42 karakter).');
+      if (amt < Number(ws.withdrawMinAmount || 0)) return fail(`Minimal Withdraw adalah ${fmt(ws.withdrawMinAmount)} ${sym}.`);
+      if (Number(ws.withdrawMaxAmount || 0) > 0 && amt > Number(ws.withdrawMaxAmount)) return fail(`Maksimal Withdraw per transaksi adalah ${fmt(ws.withdrawMaxAmount)} ${sym}.`);
+      if (typeof state.ctx.balance === 'number' && amt > state.ctx.balance) return fail(`Saldo ${sym} tidak mencukupi (saldo: ${fmtAuto(state.ctx.balance, 2)} ${sym}).`);
+
+      if (ws.withdrawRequireEligible) {
+        const entry = findAllowlistEntry(w);
+        if (!entry || (entry.status || 'ELIGIBLE') !== 'ELIGIBLE') {
+          return fail('Wallet ini belum berstatus ELIGIBLE di allowlist resmi.');
+        }
+      }
+      if (ws.withdrawRequireTasks) {
+        const done = checkTasksDone();
+        if (done === false) return fail('Selesaikan seluruh misi wajib terlebih dahulu sebelum Withdraw.');
+      }
+      if (Number(ws.withdrawCooldownHours || 0) > 0) {
+        const lastTs = getLastWdTs(w);
+        const waitMs = (lastTs + Number(ws.withdrawCooldownHours) * 3600000) - Date.now();
+        if (lastTs && waitMs > 0) {
+          const hrs = Math.ceil(waitMs / 3600000);
+          return fail(`Cooldown aktif. Coba ajukan Withdraw kembali dalam ±${hrs} jam.`);
+        }
+      }
+
+      const ticketId = `WD-${Date.now().toString(36).toUpperCase()}`;
+      const record = {
+        id: ticketId,
+        type: 'WITHDRAW',
+        wallet: w,
+        amount: amt,
+        netAmount: c.netToken,
+        symbol: sym,
+        network: ws.withdrawNetwork,
+        mode: ws.withdrawMode,
+        feeUsd: c.feeUsd,
+        feeAsset: ws.withdrawFeeAsset,
+        feePct: c.feePct,
+        createdAt: new Date().toISOString()
+      };
+
+      if (ws.withdrawMode === 'CONTRACT_DIRECT') {
+        if (typeof window.onNusaContractWithdraw === 'function') {
+          try {
+            await window.onNusaContractWithdraw(record, state.cfg);
+            statusEl.innerHTML = `<div class="nws-note ok">Transaksi Withdraw diteruskan ke wallet/smart contract.</div>`;
+          } catch (err) {
+            return fail(`Gagal eksekusi kontrak: ${err.message || err}`);
+          }
+        } else {
+          return fail('Mode CONTRACT_DIRECT aktif, tetapi fungsi on-chain window.onNusaContractWithdraw belum dihubungkan pada kontrak resmi.');
+        }
+      }
+
+      lastTicketText = [
+        `[${ticketId}] PENGAJUAN WITHDRAW ${sym}`,
+        `Wallet: ${w}`,
+        `Jaringan: ${ws.withdrawNetwork}`,
+        `Jumlah: ${amt} ${sym} (Bersih: ${c.netToken.toFixed(2)} ${sym})`,
+        `Biaya: ${c.feeOn ? `$${c.feeUsd.toFixed(2)} (${ws.withdrawFeeAsset})${c.feePct > 0 ? ` + ${c.feePct}%` : ''}` : 'Gratis'}`,
+        `Waktu: ${record.createdAt}`
+      ].join('\n');
+
+      const hist = readList(K_WD_HIST);
+      hist.unshift(record);
+      saveList(K_WD_HIST, hist);
+      if (typeof state.ctx.onBalanceChange === 'function') state.ctx.onBalanceChange(-amt, record);
+      document.getElementById('nwsWdCopyTicket').style.display = 'inline-flex';
+
+      if (ws.withdrawMode === 'GITHUB_ISSUE') {
+        const issueUrl = `https://github.com/${SETTINGS.githubIssueRepo}/issues/new?title=${encodeURIComponent(`[WD] ${ticketId} - ${amt} ${sym}`)}&body=${encodeURIComponent(lastTicketText)}`;
+        window.open(issueUrl, '_blank', 'noopener,noreferrer');
+        statusEl.innerHTML = `<div class="nws-note ok">Tiket <b>${esc(ticketId)}</b> tersimpan & halaman GitHub Issue dibuka. Silakan klik <b>Submit new issue</b> untuk masuk antrian admin.</div>`;
+      } else {
+        statusEl.innerHTML = `<div class="nws-note ok">Tiket <b>${esc(ticketId)}</b> berhasil dibuat. Salin tiket ini untuk konfirmasi admin (pengecekan kuota harian & transfer diproses manual).</div>`;
+      }
+      toast(`Tiket ${ticketId} dibuat`);
+    };
+  }
+
+  /* ===== MODAL SWAP KE USDT ===== */
+  function openSwapModal() {
+    if (!isSwapActive()) { toast(state.ws.swapDisabledMessage || 'Fitur Swap belum dibuka.'); return; }
+    const ws = state.ws;
+    const sym = state.cfg.symbol || '$NUSA';
+    const rate = getEffectiveRate();
+
+    if (ws.swapMode === 'EXTERNAL_DEX') {
+      const dexUrl = safeExternalUrl(ws.swapDexUrl);
+      if (!dexUrl) {
+        openModal(ws.swapLabel || `Swap ${sym} ke USDT`, `
+          <div class="nws-note warn">URL DEX eksternal belum diisi di panel admin (<code>swapDexUrl</code>).</div>
+        `);
+        return;
+      }
+      openModal(ws.swapLabel || `Swap ${sym} ke USDT`, `
+        <div class="nws-summary">
+          <div>Mode: <b>DEX Eksternal</b></div>
+          <div>Jaringan USDT: <b>${esc(ws.swapOutputNetwork)}</b></div>
+          <div>Acuan Kurs: <b>1 ${esc(sym)} ≈ $${fmtAuto(rate, 4)} USDT</b></div>
+          ${ws.swapUsdtContract ? `<div>Kontrak USDT: <span class="nws-mono">${esc(ws.swapUsdtContract)}</span></div>` : ''}
+        </div>
+        <a class="nws-mini-btn info" href="${esc(dexUrl)}" target="_blank" rel="noopener noreferrer">Buka DEX Eksternal &#8599;</a>
+      `);
+      return;
+    }
+
+    openModal(ws.swapLabel || `Swap ${sym} ke USDT`, `
+      <div class="nws-mut" style="margin-bottom:10px;">
+        Kurs aktif: <b>1 ${esc(sym)} = $${fmtAuto(rate, 4)} USDT</b> · Jaringan: <b>${esc(ws.swapOutputNetwork)}</b>
+        ${ws.swapLiquidityUsdt > 0 ? ` · Kuota Likuiditas: <b>$${fmtAuto(ws.swapLiquidityUsdt, 2)} USDT</b>` : ''}
+      </div>
+      <div class="nws-field">
+        <label>Alamat Wallet Penerima USDT (${esc(ws.swapOutputNetwork)})</label>
+        <input class="nws-input nws-mono" id="nwsSwWallet" value="${esc(state.ctx.wallet || '')}" placeholder="0x... / T..." />
+      </div>
+      <div class="nws-field">
+        <label>Jumlah ${esc(sym)} yang Ditukar (Min ${fmt(ws.swapMinAmount)}${ws.swapMaxAmount > 0 ? ` · Max ${fmt(ws.swapMaxAmount)}` : ''})</label>
+        <input class="nws-input" id="nwsSwAmt" type="number" min="0" value="${esc(Math.max(0, Number(ws.swapMinAmount || 0)))}" />
+      </div>
+      <div class="nws-summary" id="nwsSwCalc"></div>
+      ${ws.swapUsdtContract ? `<div class="nws-mut" style="margin-bottom:8px;">Kontrak USDT: <span class="nws-mono">${esc(ws.swapUsdtContract)}</span></div>` : ''}
+      <div id="nwsSwStatus"></div>
+      <div class="nws-row" style="margin-top:10px;">
+        <button type="button" class="nws-mini-btn info" id="nwsSwSubmit">Ajukan Swap ke USDT</button>
+        <button type="button" class="nws-mini-btn" id="nwsSwCopyTicket" style="display:none;">Salin Order</button>
+      </div>
+    `);
+
+    const updateCalc = () => {
+      const amt = Math.max(0, Number(document.getElementById('nwsSwAmt').value || 0));
+      const c = calcSwap(amt);
+      document.getElementById('nwsSwCalc').innerHTML = `
+        <div>Nilai kotor: <b>$${fmtAuto(c.grossUsdt, 4)} USDT</b></div>
+        <div>Biaya swap: <b>$${fmtAuto(c.feePctUsdt + c.flatFeeUsd, 4)}</b> (${c.feePct}% + $${fmtAuto(c.flatFeeUsd, 2)})</div>
+        <div>Estimasi terima bersih: <b style="color:#7dd3fc">${fmtAuto(c.netUsdt, 4)} USDT</b></div>
+        <div>Minimal terima (slippage ${c.slippagePct}%): <b>${fmtAuto(c.minReceive, 4)} USDT</b></div>
+      `;
+    };
+    document.getElementById('nwsSwAmt').oninput = updateCalc;
+    updateCalc();
+
+    document.getElementById('nwsSwCopyTicket').onclick = () => copyText(lastTicketText);
+
+    document.getElementById('nwsSwSubmit').onclick = async () => {
+      const statusEl = document.getElementById('nwsSwStatus');
+      const w = document.getElementById('nwsSwWallet').value.trim();
+      const amt = Math.max(0, Number(document.getElementById('nwsSwAmt').value || 0));
+      const c = calcSwap(amt);
+      const fail = msg => { statusEl.innerHTML = `<div class="nws-note err">${esc(msg)}</div>`; };
+
+      const validAddr = /^0x[a-fA-F0-9]{40}$/.test(w) || (String(ws.swapOutputNetwork).includes('TRC-20') && /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(w));
+      if (!validAddr) return fail('Masukkan alamat wallet penerima USDT yang valid sesuai jaringan.');
+      if (amt < Number(ws.swapMinAmount || 0)) return fail(`Minimal Swap adalah ${fmt(ws.swapMinAmount)} ${sym}.`);
+      if (Number(ws.swapMaxAmount || 0) > 0 && amt > Number(ws.swapMaxAmount)) return fail(`Maksimal Swap per transaksi adalah ${fmt(ws.swapMaxAmount)} ${sym}.`);
+      if (typeof state.ctx.balance === 'number' && amt > state.ctx.balance) return fail(`Saldo ${sym} tidak mencukupi (saldo: ${fmtAuto(state.ctx.balance, 2)} ${sym}).`);
+      if (Number(ws.swapLiquidityUsdt || 0) > 0 && c.netUsdt > Number(ws.swapLiquidityUsdt)) {
+        return fail(`Nominal melebihi batas kuota likuiditas USDT ($${fmtAuto(ws.swapLiquidityUsdt, 2)}).`);
+      }
+
+      const orderId = `SWP-${Date.now().toString(36).toUpperCase()}`;
+      const order = {
+        id: orderId,
+        type: 'SWAP_USDT',
+        wallet: w,
+        amountIn: amt,
+        symbolIn: sym,
+        rateUsdt: c.rate,
+        estimatedUsdt: c.netUsdt,
+        minReceiveUsdt: c.minReceive,
+        feeTotalUsd: c.feePctUsdt + c.flatFeeUsd,
+        network: ws.swapOutputNetwork,
+        createdAt: new Date().toISOString()
+      };
+
+      if (typeof window.onNusaSwapSubmit === 'function') {
+        try { await window.onNusaSwapSubmit(order, state.cfg); } catch (err) { return fail(err.message || 'Swap ditolak'); }
+      }
+
+      lastTicketText = [
+        `[${orderId}] ORDER SWAP ${sym} -> USDT`,
+        `Wallet USDT (${ws.swapOutputNetwork}): ${w}`,
+        `Jumlah In: ${amt} ${sym}`,
+        `Kurs: 1 ${sym} = $${c.rate.toFixed(4)} USDT`,
+        `Estimasi Bersih: ${c.netUsdt.toFixed(4)} USDT (Min: ${c.minReceive.toFixed(4)} USDT)`,
+        `Waktu: ${order.createdAt}`
+      ].join('\n');
+
+      const hist = readList(K_SWAP_HIST);
+      hist.unshift(order);
+      saveList(K_SWAP_HIST, hist);
+      if (typeof state.ctx.onBalanceChange === 'function') state.ctx.onBalanceChange(-amt, order);
+      document.getElementById('nwsSwCopyTicket').style.display = 'inline-flex';
+      statusEl.innerHTML = `<div class="nws-note ok">Order <b>${esc(orderId)}</b> tercatat (${fmtAuto(c.netUsdt, 4)} USDT). Salin order untuk diproses sesuai antrian likuiditas.</div>`;
+      toast(`Order ${orderId} dibuat`);
+    };
+  }
+
+  /* ===== PUBLIC API HOOK ===== */
+  window.NusaWdSwap = {
+    refresh: () => loadConfig(false),
+    getConfig: () => ({ cfg: state.cfg, withdrawSwap: state.ws }),
+    openWithdraw: openWithdrawModal,
+    openSwap: openSwapModal,
+    setContext(patch = {}) {
+      state.ctx = { ...state.ctx, ...patch };
+    }
+  };
+
+  function boot() {
+    injectStyles();
+    ensureCardHost();
+    applyAll();
+    loadConfig(false);
+    setInterval(() => loadConfig(false), SETTINGS.refreshIntervalMs);
+    window.addEventListener('focus', () => loadConfig(false));
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+<!-- ===== END NUSA WD & SWAP USDT INTEGRATION ===== -->
+
 </body>
 </html>
