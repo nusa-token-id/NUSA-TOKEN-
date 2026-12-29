@@ -3,28 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KYC, Setoran BNB & Pengiriman USDT</title>
+  <title>NusaToken — KYC, Setoran BNB &amp; Kirim USDT</title>
   <style>
     :root {
-      --primary: #1456d1;
-      --primary-hover: #0f46ae;
-      --primary-soft: #eef4ff;
-      --accent: #2db99a;
-      --accent-soft: #ecfdf5;
-      --accent-text: #065f46;
-      --warn-bg: #fffbeb;
-      --warn-border: #fde68a;
-      --warn-text: #92400e;
-      --danger-bg: #fef2f2;
-      --danger-border: #fecaca;
-      --danger-text: #991b1b;
-      --bg-page: #f3f5f9;
-      --bg-card: #f2f6fc;
-      --surface: #ffffff;
-      --border: #e5e9f2;
-      --text-main: #111827;
-      --text-sub: #4b5563;
-      --text-muted: #6b7280;
+      --bg-body: #0b0e11;
+      --bg-surface: #121720;
+      --bg-card: #181f2b;
+      --bg-elevated: #202938;
+      --border: #2a3446;
+      --border-soft: #222b3b;
+      --text-main: #eef2f7;
+      --text-sub: #a6b2c4;
+      --text-muted: #768499;
+      --primary: #2f7cf6;
+      --primary-hover: #2168da;
+      --primary-soft: rgba(47, 124, 246, 0.14);
+      --bnb: #f0b90b;
+      --bnb-soft: rgba(240, 185, 11, 0.14);
+      --usdt: #0ecb81;
+      --usdt-soft: rgba(14, 203, 129, 0.14);
+      --danger: #f6465d;
+      --danger-soft: rgba(246, 70, 93, 0.14);
     }
 
     * {
@@ -35,201 +34,240 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-      background-color: var(--bg-page);
+      background-color: var(--bg-body);
       color: var(--text-main);
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
+      line-height: 1.5;
     }
 
-    .app-screen {
-      width: 100%;
-      max-width: 440px;
-      min-height: 100vh;
-      background-color: var(--surface);
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 12px 32px rgba(17, 24, 39, 0.08);
-      position: relative;
-    }
-
-    /* Header */
-    .header {
+    /* Topbar */
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background-color: var(--surface);
-      border-bottom: 1px solid var(--border);
+      z-index: 30;
+      background-color: rgba(18, 23, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
     }
 
-    .header-top {
-      position: relative;
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 60px;
-      padding: 0 16px;
-      gap: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .back-btn {
-      width: 34px;
-      height: 34px;
-      border: none;
-      background: transparent;
-      color: var(--text-main);
+    .topbar-left {
       display: flex;
       align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      cursor: pointer;
-      flex-shrink: 0;
+      gap: 12px;
+      min-width: 0;
     }
 
-    .back-btn:hover {
-      background-color: #f3f4f6;
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
-    .header-title {
-      flex: 1;
-      text-align: center;
-      font-size: 17px;
+    .back-link:hover {
+      border-color: var(--primary);
+      background-color: var(--bg-elevated);
+    }
+
+    .page-title {
+      font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .kyc-pill {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 4px 9px;
+      padding: 6px 12px;
       border-radius: 999px;
       white-space: nowrap;
-      flex-shrink: 0;
     }
 
     .kyc-pill.unverified {
-      background-color: #f3f4f6;
+      background-color: var(--bg-elevated);
       color: var(--text-sub);
+      border: 1px solid var(--border);
     }
 
     .kyc-pill.pending {
-      background-color: var(--warn-bg);
-      color: var(--warn-text);
-      border: 1px solid var(--warn-border);
+      background-color: var(--bnb-soft);
+      color: var(--bnb);
+      border: 1px solid rgba(240, 185, 11, 0.38);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 22px 20px 56px;
     }
 
     /* Tabs */
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      padding: 0 12px 10px;
       gap: 8px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 6px;
+      margin-bottom: 24px;
     }
 
     .tab-btn {
-      border: 1px solid var(--border);
-      background-color: #f8fafc;
+      border: none;
+      background: transparent;
       color: var(--text-sub);
       border-radius: 10px;
-      padding: 9px 6px;
-      font-size: 12.5px;
+      padding: 11px 12px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
     .tab-btn:hover {
-      background-color: var(--primary-soft);
-      color: var(--primary);
+      color: var(--text-main);
+      background-color: var(--bg-card);
     }
 
     .tab-btn.active {
       background-color: var(--primary);
-      border-color: var(--primary);
       color: #ffffff;
     }
 
-    /* Content & Panels */
-    .content {
-      flex: 1;
-      padding: 20px 20px 32px;
-      display: flex;
-      flex-direction: column;
-    }
-
+    /* Tab Panels & Responsive Grid */
     .tab-panel {
       display: none;
-      flex-direction: column;
-      flex: 1;
     }
 
     .tab-panel.active {
-      display: flex;
+      display: block;
     }
 
-    .subtitle {
-      text-align: center;
+    .panel-intro {
+      margin-bottom: 18px;
+    }
+
+    .panel-intro h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .panel-intro p {
       font-size: 14px;
       color: var(--text-sub);
-      margin-bottom: 18px;
-      line-height: 1.45;
     }
 
-    /* Generic Card */
-    .panel-card {
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 820px) {
+      .panel-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+      }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Cards */
+    .card {
       background-color: var(--bg-card);
-      border: 1px solid #e3eaf6;
+      border: 1px solid var(--border-soft);
       border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 20px;
     }
 
-    .card-title {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 6px;
+    .card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-main);
     }
 
     .card-desc {
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--text-sub);
-      line-height: 1.45;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
-    .badge-net {
+    .badge {
       font-size: 11px;
-      font-weight: 600;
-      padding: 3px 8px;
+      font-weight: 700;
+      padding: 4px 10px;
       border-radius: 999px;
-      background-color: #dbeafe;
-      color: #1e40af;
+      white-space: nowrap;
     }
 
-    /* Scanner Box (KYC) */
+    .badge-bnb {
+      background-color: var(--bnb-soft);
+      color: var(--bnb);
+      border: 1px solid rgba(240, 185, 11, 0.35);
+    }
+
+    .badge-usdt {
+      background-color: var(--usdt-soft);
+      color: var(--usdt);
+      border: 1px solid rgba(14, 203, 129, 0.35);
+    }
+
+    /* Scanner Frame (KYC) */
     .scanner-box {
       position: relative;
       width: 100%;
-      aspect-ratio: 1.38 / 1;
-      background-color: #eef2f7;
-      border-radius: 18px;
+      aspect-ratio: 1.52 / 1;
+      background: radial-gradient(circle at center, #1d2738 0%, #10151d 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      margin-bottom: 20px;
     }
 
     .scanner-guides {
       position: relative;
-      width: 90%;
-      height: 84%;
+      width: 88%;
+      height: 82%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -239,54 +277,51 @@
     .scanner-guides::after {
       content: "";
       position: absolute;
-      background-color: rgba(255, 255, 255, 0.75);
+      background-color: rgba(148, 163, 184, 0.16);
       pointer-events: none;
     }
 
     .scanner-guides::before {
-      width: 2px;
+      width: 1px;
       height: 100%;
       left: 50%;
-      transform: translateX(-50%);
     }
 
     .scanner-guides::after {
-      height: 2px;
+      height: 1px;
       width: 100%;
       top: 50%;
-      transform: translateY(-50%);
     }
 
     .corner {
       position: absolute;
-      width: 32px;
-      height: 32px;
-      border: 4.5px solid #0f4ec7;
+      width: 30px;
+      height: 30px;
+      border: 4px solid var(--primary);
       z-index: 4;
       pointer-events: none;
     }
 
-    .corner.tl { top: 0; left: 0; border-right: none; border-bottom: none; border-top-left-radius: 14px; }
-    .corner.tr { top: 0; right: 0; border-left: none; border-bottom: none; border-top-right-radius: 14px; }
-    .corner.bl { bottom: 0; left: 0; border-right: none; border-top: none; border-bottom-left-radius: 14px; }
-    .corner.br { bottom: 0; right: 0; border-left: none; border-top: none; border-bottom-right-radius: 14px; }
+    .corner.tl { top: 0; left: 0; border-right: none; border-bottom: none; border-top-left-radius: 12px; }
+    .corner.tr { top: 0; right: 0; border-left: none; border-bottom: none; border-top-right-radius: 12px; }
+    .corner.bl { bottom: 0; left: 0; border-right: none; border-top: none; border-bottom-left-radius: 12px; }
+    .corner.br { bottom: 0; right: 0; border-left: none; border-top: none; border-bottom-right-radius: 12px; }
 
     .id-card-placeholder {
       position: relative;
       z-index: 2;
-      width: 84%;
+      width: 82%;
       height: 76%;
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 14px;
+      background-color: #1c2432;
+      border: 1.5px solid #354259;
+      border-radius: 12px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     }
 
-    .card-header-bars {
+    .card-top-bars {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -296,25 +331,24 @@
     .bar {
       height: 7px;
       border-radius: 999px;
-      background-color: #dce3ec;
+      background-color: #344156;
     }
 
-    .bar.dark {
-      background-color: #b4c0cf;
+    .bar.light {
+      background-color: #53647f;
     }
 
-    .card-body {
+    .card-mid {
       display: flex;
-      gap: 12px;
       align-items: center;
-      margin-top: 4px;
+      gap: 14px;
     }
 
     .avatar-box {
-      width: 58px;
-      height: 58px;
+      width: 60px;
+      height: 60px;
       border-radius: 10px;
-      background-color: #eef2f6;
+      background-color: #263144;
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -323,9 +357,9 @@
     }
 
     .avatar-box svg {
-      width: 46px;
-      height: 46px;
-      fill: #9aa7b8;
+      width: 48px;
+      height: 48px;
+      fill: #64758f;
     }
 
     .card-lines {
@@ -337,22 +371,21 @@
 
     .line-row {
       display: flex;
-      gap: 7px;
+      gap: 8px;
     }
 
-    .card-footer {
+    .card-bottom {
       display: flex;
       align-items: center;
       gap: 14px;
-      margin-top: 6px;
     }
 
     .chip-icon {
-      width: 32px;
-      height: 22px;
+      width: 34px;
+      height: 24px;
       border-radius: 5px;
-      border: 1.5px solid #b4c0cf;
-      background-color: #f3f6fa;
+      border: 1.5px solid #53647f;
+      background-color: rgba(240, 185, 11, 0.14);
       flex-shrink: 0;
     }
 
@@ -361,25 +394,25 @@
       left: 0;
       right: 0;
       height: 3px;
-      background: linear-gradient(90deg, rgba(255,255,255,0.2), #ffffff 25%, #60a5fa 50%, #ffffff 75%, rgba(255,255,255,0.2));
-      box-shadow: 0 0 12px 3px rgba(59, 130, 246, 0.38);
+      background: linear-gradient(90deg, transparent, #60a5fa 25%, #dbeafe 50%, #60a5fa 75%, transparent);
+      box-shadow: 0 0 14px 3px rgba(47, 124, 246, 0.55);
       z-index: 3;
       animation: scanMove 2.6s ease-in-out infinite;
     }
 
     @keyframes scanMove {
-      0%, 100% { top: 18%; }
-      50% { top: 80%; }
+      0%, 100% { top: 16%; }
+      50% { top: 82%; }
     }
 
     .preview-image {
       position: relative;
       z-index: 2;
-      width: 84%;
+      width: 82%;
       height: 76%;
       object-fit: cover;
-      border-radius: 12px;
-      border: 2px solid #ffffff;
+      border-radius: 10px;
+      border: 2px solid var(--border);
       display: none;
     }
 
@@ -392,31 +425,43 @@
       display: block;
     }
 
+    .file-meta {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+
+    .file-meta.show {
+      display: block;
+    }
+
     /* Checklist */
-    .checklist-card {
-      background-color: var(--bg-card);
-      border-radius: 16px;
-      padding: 16px;
+    .checklist {
       display: flex;
       flex-direction: column;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .check-item {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 12px;
       font-size: 14px;
-      color: #1f2937;
-      font-weight: 500;
+      color: var(--text-main);
     }
 
     .check-icon {
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background-color: var(--accent);
+      background-color: var(--usdt-soft);
+      color: var(--usdt);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -426,7 +471,7 @@
     .check-icon svg {
       width: 13px;
       height: 13px;
-      stroke: #ffffff;
+      stroke: currentColor;
       stroke-width: 2.8;
       fill: none;
       stroke-linecap: round;
@@ -435,23 +480,22 @@
 
     /* Address Display Box */
     .address-box {
-      background-color: var(--surface);
-      border: 1.5px solid #d7e2f3;
-      border-radius: 12px;
-      padding: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-body);
       margin-bottom: 10px;
     }
 
     .address-text {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--text-main);
       word-break: break-all;
-      line-height: 1.45;
       flex: 1;
     }
 
@@ -462,11 +506,11 @@
     }
 
     .btn-copy {
+      padding: 7px 12px;
+      border-radius: 8px;
       border: 1px solid var(--primary);
       background-color: var(--primary-soft);
-      color: var(--primary);
-      border-radius: 8px;
-      padding: 7px 11px;
+      color: #7ab0ff;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -475,33 +519,33 @@
     }
 
     .btn-copy:disabled {
-      opacity: 0.45;
+      opacity: 0.4;
       cursor: not-allowed;
     }
 
     /* Forms */
     .form-group {
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .form-label {
       display: block;
       font-size: 12.5px;
       font-weight: 600;
-      color: #374151;
+      color: var(--text-sub);
       margin-bottom: 6px;
     }
 
     .form-input {
       width: 100%;
-      padding: 11px 12px;
+      padding: 11px 13px;
       border-radius: 10px;
-      border: 1.5px solid #d1d5db;
-      background-color: var(--surface);
-      font-size: 13.5px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-body);
       color: var(--text-main);
+      font-size: 13.5px;
       outline: none;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .form-input.mono {
@@ -509,104 +553,109 @@
       font-size: 12.5px;
     }
 
+    .form-input::placeholder {
+      color: #5b677a;
+    }
+
     .form-input:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(20, 86, 209, 0.12);
+      box-shadow: 0 0 0 3px rgba(47, 124, 246, 0.2);
     }
 
     .form-hint {
       font-size: 11.5px;
       color: var(--text-muted);
-      margin-top: 5px;
-      line-height: 1.4;
+      margin-top: 6px;
     }
 
     /* Network Selector Pills */
     .network-pills {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 18px;
     }
 
     .net-pill {
-      padding: 8px 6px;
+      padding: 10px 8px;
       border-radius: 10px;
-      border: 1.5px solid #d1d5db;
-      background-color: var(--surface);
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
       color: var(--text-sub);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       text-align: center;
       cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .net-pill:hover {
+      border-color: var(--usdt);
+      color: var(--text-main);
     }
 
     .net-pill.active {
-      border-color: var(--primary);
-      background-color: var(--primary-soft);
-      color: var(--primary);
+      border-color: var(--usdt);
+      background-color: var(--usdt-soft);
+      color: var(--usdt);
     }
 
-    /* Notices & Status Banners */
+    /* Warnings & Status Banners */
     .warning-box {
-      background-color: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      color: var(--warn-text);
+      background-color: var(--bnb-soft);
+      border: 1px solid rgba(240, 185, 11, 0.35);
+      color: #f8d86b;
       border-radius: 12px;
-      padding: 11px 13px;
-      font-size: 12px;
-      line-height: 1.45;
-      margin-bottom: 14px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
     }
 
     .status-banner {
       display: none;
-      margin: 10px 0 12px;
-      padding: 11px 13px;
-      border-radius: 12px;
+      margin: 12px 0;
+      padding: 11px 14px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 500;
       text-align: center;
-      line-height: 1.4;
     }
 
     .status-banner.success {
       display: block;
-      background-color: var(--accent-soft);
-      color: var(--accent-text);
-      border: 1px solid #a7f3d0;
+      background-color: var(--usdt-soft);
+      color: #5ef0b5;
+      border: 1px solid rgba(14, 203, 129, 0.38);
     }
 
     .status-banner.error {
       display: block;
-      background-color: var(--danger-bg);
-      color: var(--danger-text);
-      border: 1px solid var(--danger-border);
+      background-color: var(--danger-soft);
+      color: #ff8c9b;
+      border: 1px solid rgba(246, 70, 93, 0.38);
     }
 
     .status-banner.info {
       display: block;
       background-color: var(--primary-soft);
-      color: #1e40af;
-      border: 1px solid #bfdbfe;
+      color: #93c0ff;
+      border: 1px solid rgba(47, 124, 246, 0.38);
     }
 
-    /* Action Buttons */
+    /* Buttons */
     .actions {
-      margin-top: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      padding-top: 8px;
     }
 
     .btn {
       width: 100%;
-      height: 48px;
-      border-radius: 12px;
-      font-size: 14.5px;
+      height: 46px;
+      border-radius: 10px;
+      font-size: 14px;
       font-weight: 600;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
@@ -616,11 +665,6 @@
 
     .btn:active {
       transform: scale(0.99);
-    }
-
-    .btn-sm {
-      height: 42px;
-      font-size: 13.5px;
     }
 
     .btn-primary {
@@ -634,18 +678,29 @@
     }
 
     .btn-primary:disabled {
-      background-color: #93b4f0;
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
+    .btn-bnb {
+      background-color: var(--bnb);
+      color: #141921;
+      border: none;
+    }
+
+    .btn-bnb:hover {
+      background-color: #d9a608;
+    }
+
     .btn-secondary {
-      background-color: var(--surface);
-      color: var(--primary);
-      border: 1.5px solid var(--primary);
+      background-color: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
     }
 
     .btn-secondary:hover {
-      background-color: var(--primary-soft);
+      border-color: var(--primary);
+      background-color: #263144;
     }
 
     .btn-link {
@@ -659,38 +714,32 @@
     }
 
     .btn-link:hover {
-      color: var(--danger-text);
+      color: var(--danger);
     }
 
-    /* History List */
-    .history-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
+    /* History */
     .history-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
     }
 
     .history-item {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
+      background-color: var(--bg-body);
+      border: 1px solid var(--border-soft);
       border-radius: 12px;
-      padding: 12px;
-      font-size: 12px;
-      line-height: 1.45;
+      padding: 12px 14px;
+      font-size: 12.5px;
     }
 
     .history-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
       gap: 8px;
+      margin-bottom: 6px;
     }
 
     .history-amount {
@@ -704,47 +753,49 @@
       font-weight: 600;
       padding: 3px 8px;
       border-radius: 999px;
-      background-color: var(--warn-bg);
-      color: var(--warn-text);
-      border: 1px solid var(--warn-border);
+      background-color: var(--bnb-soft);
+      color: var(--bnb);
+      border: 1px solid rgba(240, 185, 11, 0.35);
+      white-space: nowrap;
     }
 
     .history-status.recorded {
-      background-color: var(--accent-soft);
-      color: var(--accent-text);
-      border-color: #a7f3d0;
+      background-color: var(--usdt-soft);
+      color: var(--usdt);
+      border-color: rgba(14, 203, 129, 0.35);
     }
 
     .history-addr {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--text-sub);
       word-break: break-all;
+      margin-top: 2px;
     }
 
     .history-time {
       font-size: 11px;
       color: var(--text-muted);
-      margin-top: 4px;
+      margin-top: 6px;
     }
 
     .empty-state {
       text-align: center;
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--text-muted);
-      padding: 14px 8px;
+      padding: 18px 8px;
     }
 
     /* Confirmation Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(17, 24, 39, 0.55);
+      background-color: rgba(5, 8, 13, 0.72);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 18px;
-      z-index: 50;
+      z-index: 60;
     }
 
     .modal-backdrop.open {
@@ -753,17 +804,18 @@
 
     .modal-card {
       width: 100%;
-      max-width: 400px;
-      background-color: var(--surface);
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 20px 45px rgba(17, 24, 39, 0.22);
+      max-width: 440px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
     .modal-title {
       font-size: 17px;
       font-weight: 700;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       text-align: center;
     }
 
@@ -772,9 +824,9 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 12.5px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 13px;
     }
 
     .summary-row:last-of-type {
@@ -799,312 +851,315 @@
     }
 
     .modal-actions {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 18px;
     }
 
     .hidden-input {
       display: none;
     }
+
+    code {
+      background-color: var(--bg-elevated);
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-size: 0.92em;
+    }
   </style>
 </head>
 <body>
-  <main class="app-screen">
-    <!-- Header -->
-    <header class="header">
-      <div class="header-top">
-        <button class="back-btn" type="button" aria-label="Kembali" onclick="history.back()">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a href="index.html" class="back-link" aria-label="Kembali ke NusaToken">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-        </button>
-        <h1 class="header-title" id="headerTitle">Verifikasi Identitas (KYC)</h1>
-        <span class="kyc-pill unverified" id="kycPill">Belum KYC</span>
+          NusaToken
+        </a>
+        <h1 class="page-title" id="pageTitle">Verifikasi Identitas (KYC)</h1>
+      </div>
+      <span class="kyc-pill unverified" id="kycPill">Belum KYC</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Tab Navigation -->
+    <nav class="tabs" role="tablist" aria-label="Menu KYC dan Wallet">
+      <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="kyc">KYC ID Card</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="bnb">Setoran BNB</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="usdt">Kirim USDT</button>
+    </nav>
+
+    <!-- ==================== TAB 1: KYC ID ==================== -->
+    <section class="tab-panel active" id="panel-kyc" role="tabpanel">
+      <div class="panel-intro">
+        <h2>Verifikasi Identitas (KYC)</h2>
+        <p>Pastikan ID Card terlihat jelas di dalam bingkai untuk mengaktifkan status verifikasi akun.</p>
       </div>
 
-      <nav class="tabs" role="tablist" aria-label="Menu utama">
-        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="kyc">KYC ID</button>
-        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="bnb">Setoran BNB</button>
-        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="usdt">Kirim USDT</button>
-      </nav>
-    </header>
+      <div class="panel-grid">
+        <div class="card">
+          <div class="scanner-box" id="scannerBox">
+            <div class="scanner-guides">
+              <span class="corner tl"></span>
+              <span class="corner tr"></span>
+              <span class="corner bl"></span>
+              <span class="corner br"></span>
 
-    <section class="content">
-      <!-- ==================== TAB 1: KYC ==================== -->
-      <div class="tab-panel active" id="panel-kyc" role="tabpanel">
-        <p class="subtitle">Pastikan ID Card terlihat jelas di dalam bingkai untuk mengaktifkan fitur verifikasi akun.</p>
-
-        <div class="scanner-box" id="scannerBox">
-          <div class="scanner-guides">
-            <span class="corner tl"></span>
-            <span class="corner tr"></span>
-            <span class="corner bl"></span>
-            <span class="corner br"></span>
-
-            <div class="id-card-placeholder" aria-hidden="true">
-              <div class="card-header-bars">
-                <div class="bar dark" style="width: 58%;"></div>
-                <div class="bar" style="width: 38%;"></div>
-              </div>
-              <div class="card-body">
-                <div class="avatar-box">
-                  <svg viewBox="0 0 24 24">
-                    <circle cx="12" cy="8" r="4"></circle>
-                    <path d="M4 20c0-4 4-6 8-6s8 2 8 6"></path>
-                  </svg>
+              <div class="id-card-placeholder" aria-hidden="true">
+                <div class="card-top-bars">
+                  <div class="bar light" style="width: 56%;"></div>
+                  <div class="bar" style="width: 36%;"></div>
                 </div>
-                <div class="card-lines">
-                  <div class="bar dark" style="width: 55%;"></div>
-                  <div class="bar" style="width: 92%;"></div>
-                  <div class="line-row">
-                    <div class="bar dark" style="width: 30%;"></div>
-                    <div class="bar" style="width: 65%;"></div>
+                <div class="card-mid">
+                  <div class="avatar-box">
+                    <svg viewBox="0 0 24 24">
+                      <circle cx="12" cy="8" r="4"></circle>
+                      <path d="M4 20c0-4 4-6 8-6s8 2 8 6"></path>
+                    </svg>
                   </div>
-                  <div class="line-row">
-                    <div class="bar" style="width: 24%;"></div>
-                    <div class="bar" style="width: 50%;"></div>
+                  <div class="card-lines">
+                    <div class="bar light" style="width: 58%;"></div>
+                    <div class="bar" style="width: 92%;"></div>
+                    <div class="line-row">
+                      <div class="bar light" style="width: 30%;"></div>
+                      <div class="bar" style="width: 64%;"></div>
+                    </div>
+                    <div class="line-row">
+                      <div class="bar" style="width: 24%;"></div>
+                      <div class="bar" style="width: 52%;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-bottom">
+                  <div class="chip-icon"></div>
+                  <div class="card-lines" style="gap: 6px;">
+                    <div class="bar light" style="width: 44%;"></div>
+                    <div class="bar" style="width: 72%;"></div>
                   </div>
                 </div>
               </div>
-              <div class="card-footer">
-                <div class="chip-icon"></div>
-                <div class="card-lines" style="gap: 6px;">
-                  <div class="bar dark" style="width: 45%;"></div>
-                  <div class="bar" style="width: 72%;"></div>
-                </div>
-              </div>
+
+              <img id="previewImage" class="preview-image" alt="Pratinjau ID Card yang diunggah" />
+              <div class="scan-line" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="file-meta" id="fileMeta"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Panduan Pengambilan Foto</span>
+            <span class="badge badge-usdt">JPG / PNG &le; 5 MB</span>
+          </div>
+          <p class="card-desc">Ikuti tiga kriteria berikut agar ID Card mudah dibaca sistem verifikasi.</p>
+
+          <div class="checklist">
+            <div class="check-item">
+              <span class="check-icon">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+              <span>Foto jelas &amp; fokus</span>
+            </div>
+            <div class="check-item">
+              <span class="check-icon">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+              <span>Tanpa pantulan cahaya</span>
+            </div>
+            <div class="check-item">
+              <span class="check-icon">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+              <span>Seluruh kartu terlihat</span>
+            </div>
+          </div>
+
+          <div id="kycStatusBanner" class="status-banner" role="status"></div>
+
+          <div class="actions">
+            <button id="kycPrimaryBtn" class="btn btn-primary" type="button">
+              <svg id="cameraIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <span id="kycPrimaryText">Ambil Foto ID Card</span>
+            </button>
+
+            <button id="kycSecondaryBtn" class="btn btn-secondary" type="button">
+              Unggah dari Galeri
+            </button>
+
+            <button id="resetKycStatusBtn" class="btn-link" type="button" style="display: none; align-self: center; margin-top: 4px;">
+              Reset status Menunggu KYC (Simulasi)
+            </button>
+          </div>
+
+          <input id="cameraInput" class="hidden-input" type="file" accept="image/*" capture="environment" />
+          <input id="galleryInput" class="hidden-input" type="file" accept="image/*" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SETORAN BNB ==================== -->
+    <section class="tab-panel" id="panel-bnb" role="tabpanel">
+      <div class="panel-intro">
+        <h2>Setoran BNB (Trading)</h2>
+        <p>Atur alamat publik BNB Smart Chain (BEP-20) sebagai alamat setoran trading Anda.</p>
+      </div>
+
+      <div class="panel-grid">
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Alamat Setoran BNB Aktif</span>
+              <span class="badge badge-bnb">BEP-20 (BSC)</span>
+            </div>
+            <p class="card-desc" id="bnbLabelDisplay">Label akun: Trading Utama</p>
+
+            <div class="address-box">
+              <div class="address-text empty" id="bnbAddressDisplay">Belum ada alamat BNB yang disimpan.</div>
+              <button type="button" class="btn-copy" id="copyBnbBtn" disabled>Salin</button>
+            </div>
+            <p class="form-hint">Pastikan alamat publik BNB Smart Chain (BEP-20) diawali <code>0x</code> (42 karakter).</p>
+          </div>
+
+          <div class="warning-box">
+            <strong>Keamanan:</strong> Kirim setoran hanya lewat jaringan <strong>BNB Smart Chain (BEP-20)</strong>. Jangan pernah memasukkan <em>Private Key</em> atau <em>Seed Phrase</em> ke halaman web mana pun.
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Atur / Ubah Alamat BNB Anda</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bnbAddressInput">Alamat Publik BNB (BEP-20)</label>
+              <input id="bnbAddressInput" class="form-input mono" type="text" placeholder="0x0000000000000000000000000000000000000000" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bnbLabelInput">Label / Nama Setoran (Opsional)</label>
+              <input id="bnbLabelInput" class="form-input" type="text" placeholder="Contoh: Setoran Trading Spot" />
+            </div>
+            <button type="button" class="btn btn-bnb" id="saveBnbBtn">Simpan Alamat BNB</button>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Catat Setoran BNB (Simulasi)</span>
+            </div>
+            <p class="card-desc">Simpan catatan konfirmasi setoran trading ke riwayat lokal browser.</p>
+
+            <div class="form-group">
+              <label class="form-label" for="bnbAmountInput">Nominal Setoran (BNB)</label>
+              <input id="bnbAmountInput" class="form-input" type="number" step="any" min="0" placeholder="Contoh: 0.25" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bnbTxInput">TxHash / Referensi (Opsional)</label>
+              <input id="bnbTxInput" class="form-input mono" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+            </div>
+            <button type="button" class="btn btn-secondary" id="recordBnbBtn">Catat Setoran (Simulasi)</button>
+            <div id="bnbStatusBanner" class="status-banner" role="status"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Riwayat Setoran BNB</span>
+              <button type="button" class="btn-link" id="clearBnbHistoryBtn">Hapus Semua</button>
+            </div>
+            <div id="bnbHistoryList" class="history-list">
+              <p class="empty-state">Belum ada catatan setoran.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: WALLET & KIRIM USDT ==================== -->
+    <section class="tab-panel" id="panel-usdt" role="tabpanel">
+      <div class="panel-intro">
+        <h2>Wallet &amp; Pengiriman USDT</h2>
+        <p>Simpan alamat wallet USDT milik Anda per jaringan, lalu tinjau pengiriman ke wallet penerima.</p>
+      </div>
+
+      <div class="network-pills" role="group" aria-label="Pilih jaringan USDT">
+        <button type="button" class="net-pill active" data-net="TRC20">TRC-20 (TRON)</button>
+        <button type="button" class="net-pill" data-net="BEP20">BEP-20 (BSC)</button>
+        <button type="button" class="net-pill" data-net="ERC20">ERC-20 (ETH)</button>
+      </div>
+
+      <div class="panel-grid">
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Wallet USDT Saya</span>
+              <span class="badge badge-usdt" id="usdtNetBadge">TRC-20</span>
             </div>
 
-            <img id="previewImage" class="preview-image" alt="Pratinjau ID Card yang diunggah" />
-            <div class="scan-line" aria-hidden="true"></div>
+            <div class="address-box">
+              <div class="address-text empty" id="usdtSenderDisplay">Belum disimpan untuk jaringan TRC-20.</div>
+              <button type="button" class="btn-copy" id="copyUsdtBtn" disabled>Salin</button>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="usdtSenderInput">Masukkan Alamat Wallet USDT Anda</label>
+              <input id="usdtSenderInput" class="form-input mono" type="text" placeholder="Contoh TRC-20: T..." autocomplete="off" spellcheck="false" />
+              <p class="form-hint" id="usdtFormatHint">Format TRC-20: diawali huruf T (34 karakter).</p>
+            </div>
+            <button type="button" class="btn btn-secondary" id="saveUsdtBtn">Simpan Wallet USDT Saya</button>
+          </div>
+
+          <div class="warning-box">
+            <strong>Catatan Sistem:</strong> Halaman ini menyimpan &amp; mencatat permintaan pengiriman secara lokal (<em>simulasi</em>). Pengiriman USDT asli ke blockchain harus diproses melalui backend/API bursa resmi atau tanda tangan wallet (TronLink/MetaMask).
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Riwayat Permintaan Kirim</span>
+              <button type="button" class="btn-link" id="clearUsdtHistoryBtn">Hapus Semua</button>
+            </div>
+            <div id="usdtHistoryList" class="history-list">
+              <p class="empty-state">Belum ada permintaan pengiriman.</p>
+            </div>
           </div>
         </div>
 
-        <div class="checklist-card">
-          <div class="check-item">
-            <span class="check-icon">
-              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>Foto jelas &amp; fokus</span>
-          </div>
-          <div class="check-item">
-            <span class="check-icon">
-              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>Tanpa pantulan cahaya</span>
-          </div>
-          <div class="check-item">
-            <span class="check-icon">
-              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>Seluruh kartu terlihat</span>
-          </div>
-        </div>
-
-        <div id="kycStatusBanner" class="status-banner" role="status"></div>
-
-        <div class="actions">
-          <button id="kycPrimaryBtn" class="btn btn-primary" type="button">
-            <svg id="cameraIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-              <circle cx="12" cy="13" r="4"></circle>
-            </svg>
-            <span id="kycPrimaryText">Ambil Foto ID Card</span>
-          </button>
-
-          <button id="kycSecondaryBtn" class="btn btn-secondary" type="button">
-            Unggah dari Galeri
-          </button>
-        </div>
-
-        <input id="cameraInput" class="hidden-input" type="file" accept="image/*" capture="environment" />
-        <input id="galleryInput" class="hidden-input" type="file" accept="image/*" />
-      </div>
-
-      <!-- ==================== TAB 2: SETORAN BNB (TRADING) ==================== -->
-      <div class="tab-panel" id="panel-bnb" role="tabpanel">
-        <p class="subtitle">Atur alamat BNB sebagai alamat setoran untuk aktivitas trading Anda.</p>
-
-        <div class="panel-card">
-          <div class="card-title">
-            <span>Alamat Setoran BNB Aktif</span>
-            <span class="badge-net">BEP-20 (BSC)</span>
-          </div>
-          <p class="card-desc" id="bnbLabelDisplay">Label akun: Trading Utama</p>
-
-          <div class="address-box">
-            <div class="address-text empty" id="bnbAddressDisplay">Belum ada alamat BNB yang disimpan.</div>
-            <button type="button" class="btn-copy" id="copyBnbBtn" disabled>Salin</button>
-          </div>
-          <p class="form-hint">Gunakan hanya alamat publik BNB Smart Chain (BEP-20) diawali <code>0x</code>.</p>
-        </div>
-
-        <div class="warning-box">
-          <strong>Keamanan:</strong> Kirim setoran hanya melalui jaringan <strong>BNB Smart Chain (BEP-20)</strong>. Jangan pernah memasukkan <em>Private Key</em> atau <em>Seed Phrase</em> ke halaman ini.
-        </div>
-
-        <div class="panel-card">
-          <div class="card-title">
-            <span>Atur / Ubah Alamat BNB Anda</span>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="bnbAddressInput">Alamat Publik BNB (BEP-20)</label>
-            <input
-              id="bnbAddressInput"
-              class="form-input mono"
-              type="text"
-              placeholder="0x0000000000000000000000000000000000000000"
-              autocomplete="off"
-              spellcheck="false"
-            />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="bnbLabelInput">Label / Nama Setoran (Opsional)</label>
-            <input
-              id="bnbLabelInput"
-              class="form-input"
-              type="text"
-              placeholder="Contoh: Setoran Trading Spot"
-            />
-          </div>
-          <button type="button" class="btn btn-primary btn-sm" id="saveBnbBtn">Simpan Alamat BNB</button>
-        </div>
-
-        <div class="panel-card">
-          <div class="card-title">
-            <span>Catat Setoran BNB (Simulasi)</span>
-          </div>
-          <p class="card-desc">Gunakan ini untuk mencatat konfirmasi setoran trading ke daftar riwayat lokal.</p>
-          <div class="form-group">
-            <label class="form-label" for="bnbAmountInput">Nominal Setoran (BNB)</label>
-            <input id="bnbAmountInput" class="form-input" type="number" step="any" min="0" placeholder="Contoh: 0.25" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="bnbTxInput">TxHash / Referensi (Opsional)</label>
-            <input id="bnbTxInput" class="form-input mono" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" />
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="recordBnbBtn">Catat Setoran (Simulasi)</button>
-        </div>
-
-        <div id="bnbStatusBanner" class="status-banner" role="status"></div>
-
-        <div class="panel-card">
-          <div class="history-header">
-            <span class="card-title" style="margin-bottom: 0;">Riwayat Setoran BNB</span>
-            <button type="button" class="btn-link" id="clearBnbHistoryBtn">Hapus</button>
-          </div>
-          <div id="bnbHistoryList" class="history-list">
-            <p class="empty-state">Belum ada catatan setoran.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================== TAB 3: WALLET & KIRIM USDT ==================== -->
-      <div class="tab-panel" id="panel-usdt" role="tabpanel">
-        <p class="subtitle">Simpan alamat wallet USDT milik Anda, lalu siapkan pengiriman ke wallet penerima.</p>
-
-        <div class="form-group" style="margin-bottom: 8px;">
-          <span class="form-label">Pilih Jaringan USDT</span>
-          <div class="network-pills" role="group" aria-label="Pilih jaringan USDT">
-            <button type="button" class="net-pill active" data-net="TRC20">TRC-20 (TRON)</button>
-            <button type="button" class="net-pill" data-net="BEP20">BEP-20 (BSC)</button>
-            <button type="button" class="net-pill" data-net="ERC20">ERC-20 (ETH)</button>
-          </div>
-        </div>
-
-        <!-- Wallet Pengirim (Milik User) -->
-        <div class="panel-card">
-          <div class="card-title">
-            <span>Wallet USDT Saya</span>
-            <span class="badge-net" id="usdtNetBadge">TRC-20</span>
-          </div>
-
-          <div class="address-box">
-            <div class="address-text empty" id="usdtSenderDisplay">Belum disimpan untuk jaringan ini.</div>
-            <button type="button" class="btn-copy" id="copyUsdtBtn" disabled>Salin</button>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="usdtSenderInput">Masukkan Alamat Wallet USDT Anda</label>
-            <input
-              id="usdtSenderInput"
-              class="form-input mono"
-              type="text"
-              placeholder="Contoh TRC-20: T..."
-              autocomplete="off"
-              spellcheck="false"
-            />
-            <p class="form-hint" id="usdtFormatHint">Format TRC-20: diawali huruf T (34 karakter).</p>
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="saveUsdtBtn">Simpan Wallet USDT Saya</button>
-        </div>
-
-        <!-- Form Pengiriman ke Wallet Penerima -->
-        <div class="panel-card">
-          <div class="card-title">
-            <span>Proses Pengiriman ke Penerima</span>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Proses Pengiriman ke Penerima</span>
           </div>
           <p class="card-desc">Pastikan jaringan wallet pengirim dan wallet penerima sama agar aset tidak hilang.</p>
 
           <div class="form-group">
             <label class="form-label" for="usdtRecipientInput">Alamat Wallet Penerima</label>
-            <input
-              id="usdtRecipientInput"
-              class="form-input mono"
-              type="text"
-              placeholder="Masukkan alamat tujuan sesuai jaringan"
-              autocomplete="off"
-              spellcheck="false"
-            />
+            <input id="usdtRecipientInput" class="form-input mono" type="text" placeholder="Masukkan alamat tujuan sesuai jaringan" autocomplete="off" spellcheck="false" />
           </div>
 
           <div class="form-group">
             <label class="form-label" for="usdtAmountInput">Nominal Kirim (USDT)</label>
-            <input
-              id="usdtAmountInput"
-              class="form-input"
-              type="number"
-              step="any"
-              min="0"
-              placeholder="Contoh: 50"
-            />
+            <input id="usdtAmountInput" class="form-input" type="number" step="any" min="0" placeholder="Contoh: 50" />
             <p class="form-hint">Biaya jaringan aktual mengikuti ketentuan jaringan/bursa saat transaksi dikirim di backend.</p>
           </div>
 
           <div class="form-group">
             <label class="form-label" for="usdtNoteInput">Catatan / Referensi (Opsional)</label>
-            <input
-              id="usdtNoteInput"
-              class="form-input"
-              type="text"
-              placeholder="Contoh: Transfer profit trading"
-            />
+            <input id="usdtNoteInput" class="form-input" type="text" placeholder="Contoh: Transfer profit trading" />
           </div>
 
           <button type="button" class="btn btn-primary" id="reviewTransferBtn">Tinjau &amp; Proses Pengiriman</button>
-        </div>
-
-        <div class="warning-box">
-          <strong>Catatan Sistem:</strong> Halaman ini hanya menyiapkan &amp; mencatat permintaan pengiriman secara lokal (<em>simulasi</em>). Pengiriman USDT asli ke blockchain harus diproses melalui backend/API bursa resmi atau tanda tangan wallet (seperti TronLink/MetaMask).
-        </div>
-
-        <div id="usdtStatusBanner" class="status-banner" role="status"></div>
-
-        <div class="panel-card">
-          <div class="history-header">
-            <span class="card-title" style="margin-bottom: 0;">Riwayat Permintaan Kirim</span>
-            <button type="button" class="btn-link" id="clearUsdtHistoryBtn">Hapus</button>
-          </div>
-          <div id="usdtHistoryList" class="history-list">
-            <p class="empty-state">Belum ada permintaan pengiriman.</p>
-          </div>
+          <div id="usdtStatusBanner" class="status-banner" role="status"></div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Modal Konfirmasi Pengiriman USDT -->
+  <!-- Confirmation Modal -->
   <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
       <h2 class="modal-title" id="modalTitle">Konfirmasi Pengiriman USDT</h2>
@@ -1132,20 +1187,17 @@
         <span class="summary-key">Status KYC</span>
         <span class="summary-val" id="sumKyc">-</span>
       </div>
-
-      <p class="form-hint" style="margin-top: 10px; text-align: center;">
-        Ini akan mencatat permintaan sebagai simulasi. Periksa kembali seluruh karakter alamat tujuan.
+      <p class="form-hint" style="margin-top: 12px; text-align: center;">
+        Data akan dicatat sebagai simulasi lokal. Periksa kembali seluruh karakter alamat tujuan sebelum konfirmasi.
       </p>
-
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary btn-sm" id="cancelModalBtn">Batal</button>
-        <button type="button" class="btn btn-primary btn-sm" id="confirmSendBtn">Konfirmasi</button>
+        <button type="button" class="btn btn-secondary" id="cancelModalBtn">Batal</button>
+        <button type="button" class="btn btn-primary" id="confirmSendBtn">Konfirmasi</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ---------- Penyimpanan Lokal Aman ----------
     const STORAGE_KEYS = {
       kyc: "app_kyc_status",
       bnb: "app_bnb_config",
@@ -1167,11 +1219,10 @@
       try {
         localStorage.setItem(key, JSON.stringify(value));
       } catch (err) {
-        // Abaikan jika penyimpanan browser dinonaktifkan
+        // Penyimpanan lokal mungkin dibatasi browser
       }
     }
 
-    // ---------- Validasi Alamat Wallet ----------
     const NETWORK_INFO = {
       TRC20: {
         label: "TRC-20 (TRON)",
@@ -1202,11 +1253,9 @@
     }
 
     function isValidAddressForNetwork(addr, network) {
-      if (network === "TRC20") return isValidTronAddress(addr);
-      return isValidEvmAddress(addr);
+      return network === "TRC20" ? isValidTronAddress(addr) : isValidEvmAddress(addr);
     }
 
-    // ---------- Utility UI ----------
     function showBanner(el, message, type) {
       el.textContent = message;
       el.className = "status-banner " + type;
@@ -1251,7 +1300,13 @@
       });
     }
 
-    // ---------- State Aplikasi ----------
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    // ---------- State ----------
     let kycStatus = loadJSON(STORAGE_KEYS.kyc, "unverified");
     let bnbConfig = loadJSON(STORAGE_KEYS.bnb, { address: "", label: "Trading Utama" });
     let bnbHistory = loadJSON(STORAGE_KEYS.bnbHistory, []);
@@ -1260,14 +1315,14 @@
     let activeUsdtNet = "TRC20";
     let pendingTransfer = null;
 
-    // ---------- Navigasi Tab ----------
+    // ---------- Tab Navigation ----------
     const TAB_TITLES = {
       kyc: "Verifikasi Identitas (KYC)",
       bnb: "Setoran BNB (Trading)",
       usdt: "Wallet & Kirim USDT"
     };
 
-    const headerTitle = document.getElementById("headerTitle");
+    const pageTitle = document.getElementById("pageTitle");
     const tabBtns = document.querySelectorAll(".tab-btn");
     const tabPanels = document.querySelectorAll(".tab-panel");
 
@@ -1275,14 +1330,14 @@
       btn.addEventListener("click", () => {
         const target = btn.dataset.tab;
         tabBtns.forEach((b) => {
-          const active = b.dataset.tab === target;
-          b.classList.toggle("active", active);
-          b.setAttribute("aria-selected", active ? "true" : "false");
+          const isActive = b.dataset.tab === target;
+          b.classList.toggle("active", isActive);
+          b.setAttribute("aria-selected", isActive ? "true" : "false");
         });
         tabPanels.forEach((panel) => {
           panel.classList.toggle("active", panel.id === "panel-" + target);
         });
-        headerTitle.textContent = TAB_TITLES[target];
+        pageTitle.textContent = TAB_TITLES[target];
       });
     });
 
@@ -1290,11 +1345,13 @@
     const kycPill = document.getElementById("kycPill");
     const scannerBox = document.getElementById("scannerBox");
     const previewImage = document.getElementById("previewImage");
+    const fileMeta = document.getElementById("fileMeta");
     const kycStatusBanner = document.getElementById("kycStatusBanner");
     const kycPrimaryBtn = document.getElementById("kycPrimaryBtn");
     const kycPrimaryText = document.getElementById("kycPrimaryText");
     const cameraIcon = document.getElementById("cameraIcon");
     const kycSecondaryBtn = document.getElementById("kycSecondaryBtn");
+    const resetKycStatusBtn = document.getElementById("resetKycStatusBtn");
     const cameraInput = document.getElementById("cameraInput");
     const galleryInput = document.getElementById("galleryInput");
 
@@ -1305,9 +1362,11 @@
       if (kycStatus === "pending") {
         kycPill.textContent = "Menunggu KYC";
         kycPill.className = "kyc-pill pending";
+        resetKycStatusBtn.style.display = "inline-block";
       } else {
         kycPill.textContent = "Belum KYC";
         kycPill.className = "kyc-pill unverified";
+        resetKycStatusBtn.style.display = "none";
       }
     }
 
@@ -1321,6 +1380,8 @@
       galleryInput.value = "";
       previewImage.removeAttribute("src");
       scannerBox.classList.remove("has-image");
+      fileMeta.textContent = "";
+      fileMeta.classList.remove("show");
       kycPrimaryBtn.disabled = false;
       kycPrimaryText.textContent = "Ambil Foto ID Card";
       cameraIcon.style.display = "inline-block";
@@ -1331,7 +1392,7 @@
     function handleFileSelected(file) {
       if (!file) return;
       if (!file.type.startsWith("image/")) {
-        showBanner(kycStatusBanner, "Format file tidak didukung. Pilih gambar JPG/PNG.", "error");
+        showBanner(kycStatusBanner, "Format file tidak didukung. Pilih gambar JPG atau PNG.", "error");
         return;
       }
       if (file.size > 5 * 1024 * 1024) {
@@ -1339,10 +1400,14 @@
         return;
       }
       if (previewUrl) URL.revokeObjectURL(previewUrl);
+
       selectedFile = file;
       previewUrl = URL.createObjectURL(file);
       previewImage.src = previewUrl;
       scannerBox.classList.add("has-image");
+      fileMeta.textContent = "File dipilih: " + file.name + " (" + formatBytes(file.size) + ")";
+      fileMeta.classList.add("show");
+      kycPrimaryBtn.disabled = false;
       kycPrimaryText.textContent = "Kirim Verifikasi";
       cameraIcon.style.display = "none";
       kycSecondaryBtn.textContent = "Foto Ulang";
@@ -1366,7 +1431,6 @@
         kycStatus = "pending";
         saveJSON(STORAGE_KEYS.kyc, kycStatus);
         renderKycBadge();
-        kycPrimaryBtn.disabled = false;
         kycPrimaryText.textContent = "Terkirim";
         showBanner(kycStatusBanner, "ID Card berhasil dikirim (simulasi) dan sedang menunggu verifikasi.", "success");
       }, 900);
@@ -1380,7 +1444,15 @@
       }
     });
 
-    // ---------- Fitur 2: Setoran BNB (Trading) ----------
+    resetKycStatusBtn.addEventListener("click", () => {
+      kycStatus = "unverified";
+      saveJSON(STORAGE_KEYS.kyc, kycStatus);
+      renderKycBadge();
+      resetKycForm();
+      showBanner(kycStatusBanner, "Status KYC direset ke Belum KYC.", "info");
+    });
+
+    // ---------- Fitur 2: Setoran BNB ----------
     const bnbAddressDisplay = document.getElementById("bnbAddressDisplay");
     const bnbLabelDisplay = document.getElementById("bnbLabelDisplay");
     const copyBnbBtn = document.getElementById("copyBnbBtn");
@@ -1481,7 +1553,7 @@
 
     recordBnbBtn.addEventListener("click", () => {
       if (!bnbConfig.address) {
-        showBanner(bnbStatusBanner, "Simpan alamat setoran BNB terlebih dahulu sebelum mencatat setoran.", "error");
+        showBanner(bnbStatusBanner, "Simpan alamat setoran BNB terlebih dahulu.", "error");
         return;
       }
       const amountVal = parseFloat(bnbAmountInput.value);
@@ -1511,7 +1583,7 @@
       showBanner(bnbStatusBanner, "Riwayat setoran BNB dibersihkan.", "info");
     });
 
-    // ---------- Fitur 3: Wallet USDT Saya & Kirim ke Penerima ----------
+    // ---------- Fitur 3: Wallet & Kirim USDT ----------
     const netPills = document.querySelectorAll(".net-pill");
     const usdtNetBadge = document.getElementById("usdtNetBadge");
     const usdtSenderDisplay = document.getElementById("usdtSenderDisplay");
@@ -1527,7 +1599,6 @@
     const usdtHistoryList = document.getElementById("usdtHistoryList");
     const clearUsdtHistoryBtn = document.getElementById("clearUsdtHistoryBtn");
 
-    // Modal Elements
     const confirmModal = document.getElementById("confirmModal");
     const sumNetwork = document.getElementById("sumNetwork");
     const sumFrom = document.getElementById("sumFrom");
@@ -1613,6 +1684,11 @@
       });
     }
 
+    function closeModal() {
+      pendingTransfer = null;
+      confirmModal.classList.remove("open");
+    }
+
     netPills.forEach((pill) => {
       pill.addEventListener("click", () => {
         activeUsdtNet = pill.dataset.net;
@@ -1649,17 +1725,17 @@
       const note = usdtNoteInput.value.trim();
 
       if (!fromAddr) {
-        showBanner(usdtStatusBanner, "Simpan terlebih dahulu alamat wallet USDT " + info.short + " milik Anda di atas.", "error");
+        showBanner(usdtStatusBanner, "Simpan terlebih dahulu alamat wallet USDT " + info.short + " milik Anda.", "error");
         return;
       }
       if (!isValidAddressForNetwork(toAddr, activeUsdtNet)) {
         showBanner(usdtStatusBanner, "Alamat wallet penerima tidak sesuai format " + info.short + ". " + info.hint, "error");
         return;
       }
-      const isSameAddress = activeUsdtNet === "TRC20"
+      const isSame = activeUsdtNet === "TRC20"
         ? fromAddr === toAddr
         : fromAddr.toLowerCase() === toAddr.toLowerCase();
-      if (isSameAddress) {
+      if (isSame) {
         showBanner(usdtStatusBanner, "Alamat penerima tidak boleh sama dengan wallet pengirim.", "error");
         return;
       }
@@ -1686,15 +1762,19 @@
       clearBanner(usdtStatusBanner);
     });
 
-    cancelModalBtn.addEventListener("click", () => {
-      pendingTransfer = null;
-      confirmModal.classList.remove("open");
+    cancelModalBtn.addEventListener("click", closeModal);
+    confirmModal.addEventListener("click", (e) => {
+      if (e.target === confirmModal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && confirmModal.classList.contains("open")) {
+        closeModal();
+      }
     });
 
     confirmSendBtn.addEventListener("click", () => {
       if (!pendingTransfer) return;
 
-      // Simulasi pencatatan permintaan kirim (ganti dengan fetch POST ke API backend Anda)
       usdtHistory.unshift({
         network: pendingTransfer.network,
         from: pendingTransfer.from,
@@ -1705,14 +1785,13 @@
         timestamp: formatNow()
       });
       saveJSON(STORAGE_KEYS.usdtHistory, usdtHistory);
-      pendingTransfer = null;
-      confirmModal.classList.remove("open");
+      closeModal();
 
       usdtRecipientInput.value = "";
       usdtAmountInput.value = "";
       usdtNoteInput.value = "";
       renderUsdtHistory();
-      showBanner(usdtStatusBanner, "Permintaan pengiriman USDT berhasil dicatat (simulasi) ke riwayat.", "success");
+      showBanner(usdtStatusBanner, "Permintaan pengiriman USDT berhasil dicatat (simulasi).", "success");
     });
 
     clearUsdtHistoryBtn.addEventListener("click", () => {
@@ -1723,7 +1802,7 @@
       showBanner(usdtStatusBanner, "Riwayat permintaan pengiriman dibersihkan.", "info");
     });
 
-    // ---------- Inisialisasi Awal ----------
+    // ---------- Init ----------
     renderKycBadge();
     renderBnbCard();
     renderBnbHistory();
