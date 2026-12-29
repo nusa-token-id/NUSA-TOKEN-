@@ -1,0 +1,259 @@
+{
+  "version": 48,
+  "updatedAt": "2026-12-29T07:20:46.303Z",
+  "projectName": "Nusa Airdrop",
+  "tokenName": "NusaToken",
+  "symbol": "$NUSA",
+  "tagline": "Distribusi Token Komunitas Terverifikasi & Transparan",
+  "badge": "PRE-TGE v2",
+  "network": "opBNB / BNB Smart Chain (BEP-20)",
+  "chainId": 204,
+  "explorerBase": "https://opbnbscan.com",
+  "contractAddress": "0x0000000000000000000000000000000000000000",
+  "allowNonEvm": false,
+  "status": "LIVE",
+  "launchDateIso": "2027-02-15T00:00:00+07:00",
+  "snapshotDateIso": "2027-02-10T23:59:59+07:00",
+  "claimOpenDateIso": "2027-02-15T08:00:00+07:00",
+  "links": {
+    "website": "https://nusa-token-id.github.io/NUSA-TOKEN-/",
+    "twitter": "https://x.com/nusaairdrop",
+    "telegram": "https://t.me/nusaairdrop",
+    "docs": ""
+  },
+  "economics": {
+    "totalSupply": 150000000,
+    "airdropAllocationPct": 47,
+    "baseAllocation": 200,
+    "referralReward": 50,
+    "tokenPriceUsd": 0.02,
+    "gasless": false,
+    "claimFeeUsd": 0.1,
+    "claimFeeLabel": "$0.10 (Biaya Gas / Operasional BNB)",
+    "withdrawFeeUsd": 0.1,
+    "feeReceiverBnb": "0xdFA3B5eDAf59D78645C4ddA9b4aBf8499BCEa9D6",
+    "stakingDepositUsdtBep20": "0xdFA3B5eDAf59D78645C4ddA9b4aBf8499BCEa9D6"
+  },
+  "withdrawSwap": {
+    "withdrawEnabled": true,
+    "withdrawLabel": "Withdraw $NUSA ke Wallet",
+    "withdrawOpenDateIso": "2027-02-15T08:00:00+07:00",
+    "withdrawNetwork": "opBNB / BNB Smart Chain (BEP-20)",
+    "withdrawMode": "MANUAL_QUEUE",
+    "withdrawMinAmount": 100,
+    "withdrawMaxAmount": 50000,
+    "withdrawDailyCap": 0,
+    "withdrawCooldownHours": 24,
+    "withdrawFeeEnabled": true,
+    "withdrawFeeAsset": "BNB",
+    "withdrawFeeUsd": 0.1,
+    "withdrawFeePct": 0,
+    "withdrawRequireEligible": true,
+    "withdrawRequireTasks": true,
+    "withdrawDisabledMessage": "Fitur Withdraw belum dibuka. Pantau jadwal resmi TGE.",
+    "swapEnabled": true,
+    "swapLabel": "Swap $NUSA ke USDT",
+    "swapOpenDateIso": "2027-02-15T08:00:00+07:00",
+    "swapMode": "INTERNAL_RATE",
+    "swapOutputNetwork": "BEP-20 (BSC)",
+    "swapRateSource": "CONFIG_PRICE",
+    "swapCustomRateUsdt": 0.02,
+    "effectiveRateUsdt": 0.02,
+    "swapMinAmount": 100,
+    "swapMaxAmount": 100000,
+    "swapSlippagePct": 1,
+    "swapFeePct": 0.5,
+    "swapFeeUsd": 0.1,
+    "swapLiquidityUsdt": 0,
+    "swapUsdtContract": "",
+    "swapDexUrl": "",
+    "swapDisabledMessage": "Swap $NUSA ke USDT akan aktif saat likuiditas dibuka.",
+    "hideWhenDisabled": true,
+    "announcementText": "Withdraw akan di buka untuk umum pada peluncuran token"
+  },
+  "autoClaim": {
+    "enabled": true,
+    "minAmount": 50,
+    "maxAmount": 500,
+    "step": 10,
+    "distributionMode": "WEIGHTED_LOW",
+    "rngMethod": "CRYPTO_RNG",
+    "targetField": "base",
+    "poolCap": 70500000,
+    "oneClaimPerWallet": true,
+    "tiers": {
+      "common": {
+        "name": "Common",
+        "weight": 70,
+        "min": 50,
+        "max": 150
+      },
+      "rare": {
+        "name": "Rare",
+        "weight": 25,
+        "min": 160,
+        "max": 350
+      },
+      "jackpot": {
+        "name": "Jackpot",
+        "weight": 5,
+        "min": 360,
+        "max": 1000
+      }
+    }
+  },
+  "cms": {
+    "heroTitle": "Klaim Alokasi Awal NusaToken ($NUSA)",
+    "heroSubtitle": "Distribusi komunitas di jaringan opBNB / BNB Smart Chain dengan verifikasi bukti Merkle SHA-256.",
+    "ctaLabel": "Daftar & Cek Alokasi",
+    "bannerEnabled": true,
+    "bannerType": "info",
+    "bannerText": "Peluncuran dijadwalkan pertengahan Februari 2027. Jangan pernah membagikan Seed Phrase atau Private Key.",
+    "officialDomains": [
+      "nusa-token-id.github.io"
+    ],
+    "antiScamNote": "Tim NusaToken tidak pernah meminta Seed Phrase, Private Key, atau tanda tangan wallet berbahaya."
+  },
+  "tokenomics": [
+    {
+      "label": "Airdrop Komunitas",
+      "pct": 47,
+      "color": "#10b981",
+      "vesting": "TGE 25%, linear 6 bulan"
+    },
+    {
+      "label": "Likuiditas & DEX",
+      "pct": 20,
+      "color": "#38bdf8",
+      "vesting": "Pembakaran Likuiditas (LP)"
+    },
+    {
+      "label": "Ekosistem & Staking",
+      "pct": 18,
+      "color": "#a78bfa",
+      "vesting": "Emisi 24 bulan"
+    },
+    {
+      "label": "Tim & Dev",
+      "pct": 10,
+      "color": "#f59e0b",
+      "vesting": "Cliff 6 bln, vesting 18 bln"
+    },
+    {
+      "label": "Treasury",
+      "pct": 5,
+      "color": "#64748b",
+      "vesting": "Multisig komunitas"
+    },
+    {
+      "label": "Pos Baru",
+      "pct": 0,
+      "color": "#64748b",
+      "vesting": "-"
+    },
+    {
+      "label": "Pos Baru",
+      "pct": 0,
+      "color": "#64748b",
+      "vesting": "-"
+    },
+    {
+      "label": "Pos Baru",
+      "pct": 0,
+      "color": "#64748b",
+      "vesting": "-"
+    },
+    {
+      "label": "Pos Baru",
+      "pct": 0,
+      "color": "#64748b",
+      "vesting": "-"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Ikuti Akun X Resmi",
+      "desc": "Follow & aktifkan notifikasi TGE.",
+      "platform": "X / Twitter",
+      "reward": 40,
+      "url": "https://x.com/nusaairdrop",
+      "required": true,
+      "active": true
+    },
+    {
+      "id": "t2",
+      "title": "Gabung Grup Telegram",
+      "desc": "Masuk kanal informasi resmi.",
+      "platform": "Telegram",
+      "reward": 40,
+      "url": "https://t.me/nusaairdrop",
+      "required": true,
+      "active": true
+    }
+  ],
+  "checkinRewards": [
+    10,
+    15,
+    20,
+    25,
+    35,
+    45,
+    75
+  ],
+  "stakingPools": [
+    {
+      "id": "p1",
+      "name": "Staking $NUSA Fleksibel",
+      "asset": "$NUSA",
+      "apy": 24,
+      "lockDays": 0,
+      "minDeposit": 100,
+      "active": true
+    },
+    {
+      "id": "p2",
+      "name": "Vault USDT Mining 30H",
+      "asset": "USDT (BEP-20)",
+      "apy": 36,
+      "lockDays": 30,
+      "minDeposit": 10,
+      "active": true
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Berapa biaya klaim?",
+      "a": "Biaya klaim/operasional sebesar $0.10 dalam BNB menuju alamat resmi."
+    }
+  ],
+  "allowlist": [
+    {
+      "wallet": "0xdFA3B5eDAf59D78645C4ddA9b4aBf8499BCEa9D6",
+      "base": 250,
+      "misi": 0,
+      "checkin": 0,
+      "referralCount": 0,
+      "bonus": 50,
+      "status": "ELIGIBLE",
+      "note": "Auto: Mid (250)",
+      "autoDistributed": true,
+      "autoAmount": 250,
+      "autoTier": "Mid",
+      "autoAt": "2026-12-29T07:08:44.254Z",
+      "rngHash": "7224c4aa141c7cce"
+    }
+  ],
+  "merkle": {
+    "root": "09aeb728fd02df01b911e77076638e1536bab76ded60227fe8b5faddc21cf93f",
+    "generatedAt": "2026-12-29T06:46:25.554Z",
+    "count": 1,
+    "leaves": {
+      "0xdfa3b5edaf59d78645c4dda9b4abf8499bcea9d6": {
+        "total": 250,
+        "leaf": "09aeb728fd02df01b911e77076638e1536bab76ded60227fe8b5faddc21cf93f",
+        "proof": []
+      }
+    }
+  }
+}
