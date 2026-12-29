@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KYC, Setoran BNB & Pengiriman USDT</title>
+  <style>
+    :root {
+      --primary: #1456d1;
+      --primary-hover: #0f46ae;
+      --primary-soft: #eef4ff;
+      --accent: #2db99a;
+      --accent-soft: #ecfdf5;
+      --accent-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+      --bg-page: #f3f5f9;
+      --bg-card: #f2f6fc;
+      --surface: #ffffff;
+      --border: #e5e9f2;
+      --text-main: #111827;
+      --text-sub: #4b5563;
+      --text-muted: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-screen {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background-color: var(--surface);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 32px rgba(17, 24, 39, 0.08);
+      position: relative;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      padding: 0 16px;
+      gap: 10px;
+    }
+
+    .back-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .back-btn:hover {
+      background-color: #f3f4f6;
+    }
+
+    .header-title {
+      flex: 1;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .kyc-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .kyc-pill.unverified {
+      background-color: #f3f4f6;
+      color: var(--text-sub);
+    }
+
+    .kyc-pill.pending {
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 0 12px 10px;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background-color: #f8fafc;
+      color: var(--text-sub);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background-color: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Content & Panels */
+    .content {
+      flex: 1;
+      padding: 20px 20px 32px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-sub);
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    /* Generic Card */
+    .panel-card {
+      background-color: var(--bg-card);
+      border: 1px solid #e3eaf6;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .badge-net {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background-color: #dbeafe;
+      color: #1e40af;
+    }
+
+    /* Scanner Box (KYC) */
+    .scanner-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.38 / 1;
+      background-color: #eef2f7;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .scanner-guides {
+      position: relative;
+      width: 90%;
+      height: 84%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scanner-guides::before,
+    .scanner-guides::after {
+      content: "";
+      position: absolute;
+      background-color: rgba(255, 255, 255, 0.75);
+      pointer-events: none;
+    }
+
+    .scanner-guides::before {
+      width: 2px;
+      height: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .scanner-guides::after {
+      height: 2px;
+      width: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .corner {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      border: 4.5px solid #0f4ec7;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .corner.tl { top: 0; left: 0; border-right: none; border-bottom: none; border-top-left-radius: 14px; }
+    .corner.tr { top: 0; right: 0; border-left: none; border-bottom: none; border-top-right-radius: 14px; }
+    .corner.bl { bottom: 0; left: 0; border-right: none; border-top: none; border-bottom-left-radius: 14px; }
+    .corner.br { bottom: 0; right: 0; border-left: none; border-top: none; border-bottom-right-radius: 14px; }
+
+    .id-card-placeholder {
+      position: relative;
+      z-index: 2;
+      width: 84%;
+      height: 76%;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .card-header-bars {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bar {
+      height: 7px;
+      border-radius: 999px;
+      background-color: #dce3ec;
+    }
+
+    .bar.dark {
+      background-color: #b4c0cf;
+    }
+
+    .card-body {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .avatar-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      background-color: #eef2f6;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-box svg {
+      width: 46px;
+      height: 46px;
+      fill: #9aa7b8;
+    }
+
+    .card-lines {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .line-row {
+      display: flex;
+      gap: 7px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .chip-icon {
+      width: 32px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1.5px solid #b4c0cf;
+      background-color: #f3f6fa;
+      flex-shrink: 0;
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.2), #ffffff 25%, #60a5fa 50%, #ffffff 75%, rgba(255,255,255,0.2));
+      box-shadow: 0 0 12px 3px rgba(59, 130, 246, 0.38);
+      z-index: 3;
+      animation: scanMove 2.6s ease-in-out infinite;
+    }
+
+    @keyframes scanMove {
+      0%, 100% { top: 18%; }
+      50% { top: 80%; }
+    }
+
+    .preview-image {
+      position: relative;
+      z-index: 2;
+      width: 84%;
+      height: 76%;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 2px solid #ffffff;
+      display: none;
+    }
+
+    .scanner-box.has-image .id-card-placeholder,
+    .scanner-box.has-image .scan-line {
+      display: none;
+    }
+
+    .scanner-box.has-image .preview-image {
+      display: block;
+    }
+
+    /* Checklist */
+    .checklist-card {
+      background-color: var(--bg-card);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 14px;
+      color: #1f2937;
+      font-weight: 500;
+    }
+
+    .check-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .check-icon svg {
+      width: 13px;
+      height: 13px;
+      stroke: #ffffff;
+      stroke-width: 2.8;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Address Display Box */
+    .address-box {
+      background-color: var(--surface);
+      border: 1.5px solid #d7e2f3;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .address-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-main);
+      word-break: break-all;
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .address-text.empty {
+      font-family: inherit;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .btn-copy {
+      border: 1px solid var(--primary);
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-copy:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #d1d5db;
+      background-color: var(--surface);
+      font-size: 13.5px;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .form-input.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(20, 86, 209, 0.12);
+    }
+
+    .form-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+
+    /* Network Selector Pills */
+    .network-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .net-pill {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1.5px solid #d1d5db;
+      background-color: var(--surface);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .net-pill.active {
+      border-color: var(--primary);
+      background-color: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Notices & Status Banners */
+    .warning-box {
+      background-color: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 12px;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .status-banner {
+      display: none;
+      margin: 10px 0 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .status-banner.success {
+      display: block;
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid #a7f3d0;
+    }
+
+    .status-banner.error {
+      display: block;
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .status-banner.info {
+      display: block;
+      background-color: var(--primary-soft);
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    /* Action Buttons */
+    .actions {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      height: 48px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-sm {
+      height: 42px;
+      font-size: 13.5px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      background-color: #93b4f0;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--primary-soft);
+    }
+
+    .btn-link {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .btn-link:hover {
+      color: var(--danger-text);
+    }
+
+    /* History List */
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .history-amount {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .history-status {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .history-status.recorded {
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: #a7f3d0;
+    }
+
+    .history-addr {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--text-sub);
+      word-break: break-all;
+    }
+
+    .history-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding: 14px 8px;
+    }
+
+    /* Confirmation Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(17, 24, 39, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background-color: var(--surface);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(17, 24, 39, 0.22);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .summary-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .summary-key {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .summary-val {
+      color: var(--text-main);
+      font-weight: 600;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .summary-val.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-screen">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-top">
+        <button class="back-btn" type="button" aria-label="Kembali" onclick="history.back()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <h1 class="header-title" id="headerTitle">Verifikasi Identitas (KYC)</h1>
+        <span class="kyc-pill unverified" id="kycPill">Belum KYC</span>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Menu utama">
+        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="kyc">KYC ID</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="bnb">Setoran BNB</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="usdt">Kirim USDT</button>
+      </nav>
+    </header>
+
+    <section class="content">
+      <!-- ==================== TAB 1: KYC ==================== -->
+      <div class="tab-panel active" id="panel-kyc" role="tabpanel">
+        <p class="subtitle">Pastikan ID Card terlihat jelas di dalam bingkai untuk mengaktifkan fitur verifikasi akun.</p>
+
+        <div class="scanner-box" id="scannerBox">
+          <div class="scanner-guides">
+            <span class="corner tl"></span>
+            <span class="corner tr"></span>
+            <span class="corner bl"></span>
+            <span class="corner br"></span>
+
+            <div class="id-card-placeholder" aria-hidden="true">
+              <div class="card-header-bars">
+                <div class="bar dark" style="width: 58%;"></div>
+                <div class="bar" style="width: 38%;"></div>
+              </div>
+              <div class="card-body">
+                <div class="avatar-box">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 20c0-4 4-6 8-6s8 2 8 6"></path>
+                  </svg>
+                </div>
+                <div class="card-lines">
+                  <div class="bar dark" style="width: 55%;"></div>
+                  <div class="bar" style="width: 92%;"></div>
+                  <div class="line-row">
+                    <div class="bar dark" style="width: 30%;"></div>
+                    <div class="bar" style="width: 65%;"></div>
+                  </div>
+                  <div class="line-row">
+                    <div class="bar" style="width: 24%;"></div>
+                    <div class="bar" style="width: 50%;"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="card-footer">
+                <div class="chip-icon"></div>
+                <div class="card-lines" style="gap: 6px;">
+                  <div class="bar dark" style="width: 45%;"></div>
+                  <div class="bar" style="width: 72%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <img id="previewImage" class="preview-image" alt="Pratinjau ID Card yang diunggah" />
+            <div class="scan-line" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="checklist-card">
+          <div class="check-item">
+            <span class="check-icon">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <span>Foto jelas &amp; fokus</span>
+          </div>
+          <div class="check-item">
+            <span class="check-icon">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <span>Tanpa pantulan cahaya</span>
+          </div>
+          <div class="check-item">
+            <span class="check-icon">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <span>Seluruh kartu terlihat</span>
+          </div>
+        </div>
+
+        <div id="kycStatusBanner" class="status-banner" role="status"></div>
+
+        <div class="actions">
+          <button id="kycPrimaryBtn" class="btn btn-primary" type="button">
+            <svg id="cameraIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span id="kycPrimaryText">Ambil Foto ID Card</span>
+          </button>
+
+          <button id="kycSecondaryBtn" class="btn btn-secondary" type="button">
+            Unggah dari Galeri
+          </button>
+        </div>
+
+        <input id="cameraInput" class="hidden-input" type="file" accept="image/*" capture="environment" />
+        <input id="galleryInput" class="hidden-input" type="file" accept="image/*" />
+      </div>
+
+      <!-- ==================== TAB 2: SETORAN BNB (TRADING) ==================== -->
+      <div class="tab-panel" id="panel-bnb" role="tabpanel">
+        <p class="subtitle">Atur alamat BNB sebagai alamat setoran untuk aktivitas trading Anda.</p>
+
+        <div class="panel-card">
+          <div class="card-title">
+            <span>Alamat Setoran BNB Aktif</span>
+            <span class="badge-net">BEP-20 (BSC)</span>
+          </div>
+          <p class="card-desc" id="bnbLabelDisplay">Label akun: Trading Utama</p>
+
+          <div class="address-box">
+            <div class="address-text empty" id="bnbAddressDisplay">Belum ada alamat BNB yang disimpan.</div>
+            <button type="button" class="btn-copy" id="copyBnbBtn" disabled>Salin</button>
+          </div>
+          <p class="form-hint">Gunakan hanya alamat publik BNB Smart Chain (BEP-20) diawali <code>0x</code>.</p>
+        </div>
+
+        <div class="warning-box">
+          <strong>Keamanan:</strong> Kirim setoran hanya melalui jaringan <strong>BNB Smart Chain (BEP-20)</strong>. Jangan pernah memasukkan <em>Private Key</em> atau <em>Seed Phrase</em> ke halaman ini.
+        </div>
+
+        <div class="panel-card">
+          <div class="card-title">
+            <span>Atur / Ubah Alamat BNB Anda</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bnbAddressInput">Alamat Publik BNB (BEP-20)</label>
+            <input
+              id="bnbAddressInput"
+              class="form-input mono"
+              type="text"
+              placeholder="0x0000000000000000000000000000000000000000"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bnbLabelInput">Label / Nama Setoran (Opsional)</label>
+            <input
+              id="bnbLabelInput"
+              class="form-input"
+              type="text"
+              placeholder="Contoh: Setoran Trading Spot"
+            />
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="saveBnbBtn">Simpan Alamat BNB</button>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-title">
+            <span>Catat Setoran BNB (Simulasi)</span>
+          </div>
+          <p class="card-desc">Gunakan ini untuk mencatat konfirmasi setoran trading ke daftar riwayat lokal.</p>
+          <div class="form-group">
+            <label class="form-label" for="bnbAmountInput">Nominal Setoran (BNB)</label>
+            <input id="bnbAmountInput" class="form-input" type="number" step="any" min="0" placeholder="Contoh: 0.25" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bnbTxInput">TxHash / Referensi (Opsional)</label>
+            <input id="bnbTxInput" class="form-input mono" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="recordBnbBtn">Catat Setoran (Simulasi)</button>
+        </div>
+
+        <div id="bnbStatusBanner" class="status-banner" role="status"></div>
+
+        <div class="panel-card">
+          <div class="history-header">
+            <span class="card-title" style="margin-bottom: 0;">Riwayat Setoran BNB</span>
+            <button type="button" class="btn-link" id="clearBnbHistoryBtn">Hapus</button>
+          </div>
+          <div id="bnbHistoryList" class="history-list">
+            <p class="empty-state">Belum ada catatan setoran.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: WALLET & KIRIM USDT ==================== -->
+      <div class="tab-panel" id="panel-usdt" role="tabpanel">
+        <p class="subtitle">Simpan alamat wallet USDT milik Anda, lalu siapkan pengiriman ke wallet penerima.</p>
+
+        <div class="form-group" style="margin-bottom: 8px;">
+          <span class="form-label">Pilih Jaringan USDT</span>
+          <div class="network-pills" role="group" aria-label="Pilih jaringan USDT">
+            <button type="button" class="net-pill active" data-net="TRC20">TRC-20 (TRON)</button>
+            <button type="button" class="net-pill" data-net="BEP20">BEP-20 (BSC)</button>
+            <button type="button" class="net-pill" data-net="ERC20">ERC-20 (ETH)</button>
+          </div>
+        </div>
+
+        <!-- Wallet Pengirim (Milik User) -->
+        <div class="panel-card">
+          <div class="card-title">
+            <span>Wallet USDT Saya</span>
+            <span class="badge-net" id="usdtNetBadge">TRC-20</span>
+          </div>
+
+          <div class="address-box">
+            <div class="address-text empty" id="usdtSenderDisplay">Belum disimpan untuk jaringan ini.</div>
+            <button type="button" class="btn-copy" id="copyUsdtBtn" disabled>Salin</button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="usdtSenderInput">Masukkan Alamat Wallet USDT Anda</label>
+            <input
+              id="usdtSenderInput"
+              class="form-input mono"
+              type="text"
+              placeholder="Contoh TRC-20: T..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <p class="form-hint" id="usdtFormatHint">Format TRC-20: diawali huruf T (34 karakter).</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="saveUsdtBtn">Simpan Wallet USDT Saya</button>
+        </div>
+
+        <!-- Form Pengiriman ke Wallet Penerima -->
+        <div class="panel-card">
+          <div class="card-title">
+            <span>Proses Pengiriman ke Penerima</span>
+          </div>
+          <p class="card-desc">Pastikan jaringan wallet pengirim dan wallet penerima sama agar aset tidak hilang.</p>
+
+          <div class="form-group">
+            <label class="form-label" for="usdtRecipientInput">Alamat Wallet Penerima</label>
+            <input
+              id="usdtRecipientInput"
+              class="form-input mono"
+              type="text"
+              placeholder="Masukkan alamat tujuan sesuai jaringan"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="usdtAmountInput">Nominal Kirim (USDT)</label>
+            <input
+              id="usdtAmountInput"
+              class="form-input"
+              type="number"
+              step="any"
+              min="0"
+              placeholder="Contoh: 50"
+            />
+            <p class="form-hint">Biaya jaringan aktual mengikuti ketentuan jaringan/bursa saat transaksi dikirim di backend.</p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="usdtNoteInput">Catatan / Referensi (Opsional)</label>
+            <input
+              id="usdtNoteInput"
+              class="form-input"
+              type="text"
+              placeholder="Contoh: Transfer profit trading"
+            />
+          </div>
+
+          <button type="button" class="btn btn-primary" id="reviewTransferBtn">Tinjau &amp; Proses Pengiriman</button>
+        </div>
+
+        <div class="warning-box">
+          <strong>Catatan Sistem:</strong> Halaman ini hanya menyiapkan &amp; mencatat permintaan pengiriman secara lokal (<em>simulasi</em>). Pengiriman USDT asli ke blockchain harus diproses melalui backend/API bursa resmi atau tanda tangan wallet (seperti TronLink/MetaMask).
+        </div>
+
+        <div id="usdtStatusBanner" class="status-banner" role="status"></div>
+
+        <div class="panel-card">
+          <div class="history-header">
+            <span class="card-title" style="margin-bottom: 0;">Riwayat Permintaan Kirim</span>
+            <button type="button" class="btn-link" id="clearUsdtHistoryBtn">Hapus</button>
+          </div>
+          <div id="usdtHistoryList" class="history-list">
+            <p class="empty-state">Belum ada permintaan pengiriman.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Konfirmasi Pengiriman USDT -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modalTitle">Konfirmasi Pengiriman USDT</h2>
+      <div class="summary-row">
+        <span class="summary-key">Jaringan</span>
+        <span class="summary-val" id="sumNetwork">-</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">Wallet Pengirim</span>
+        <span class="summary-val mono" id="sumFrom">-</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">Wallet Penerima</span>
+        <span class="summary-val mono" id="sumTo">-</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">Nominal</span>
+        <span class="summary-val" id="sumAmount">-</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">Catatan</span>
+        <span class="summary-val" id="sumNote">-</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">Status KYC</span>
+        <span class="summary-val" id="sumKyc">-</span>
+      </div>
+
+      <p class="form-hint" style="margin-top: 10px; text-align: center;">
+        Ini akan mencatat permintaan sebagai simulasi. Periksa kembali seluruh karakter alamat tujuan.
+      </p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="cancelModalBtn">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm" id="confirmSendBtn">Konfirmasi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Penyimpanan Lokal Aman ----------
+    const STORAGE_KEYS = {
+      kyc: "app_kyc_status",
+      bnb: "app_bnb_config",
+      bnbHistory: "app_bnb_deposits",
+      usdtWallets: "app_usdt_wallets",
+      usdtHistory: "app_usdt_transfers"
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (err) {
+        // Abaikan jika penyimpanan browser dinonaktifkan
+      }
+    }
+
+    // ---------- Validasi Alamat Wallet ----------
+    const NETWORK_INFO = {
+      TRC20: {
+        label: "TRC-20 (TRON)",
+        short: "TRC-20",
+        placeholder: "Contoh TRC-20: T...",
+        hint: "Format TRC-20: diawali huruf T (34 karakter)."
+      },
+      BEP20: {
+        label: "BEP-20 (BSC)",
+        short: "BEP-20",
+        placeholder: "Contoh BEP-20: 0x...",
+        hint: "Format BEP-20: diawali 0x (42 karakter heksadesimal)."
+      },
+      ERC20: {
+        label: "ERC-20 (ETH)",
+        short: "ERC-20",
+        placeholder: "Contoh ERC-20: 0x...",
+        hint: "Format ERC-20: diawali 0x (42 karakter heksadesimal)."
+      }
+    };
+
+    function isValidEvmAddress(addr) {
+      return /^0x[a-fA-F0-9]{40}$/.test(addr);
+    }
+
+    function isValidTronAddress(addr) {
+      return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(addr);
+    }
+
+    function isValidAddressForNetwork(addr, network) {
+      if (network === "TRC20") return isValidTronAddress(addr);
+      return isValidEvmAddress(addr);
+    }
+
+    // ---------- Utility UI ----------
+    function showBanner(el, message, type) {
+      el.textContent = message;
+      el.className = "status-banner " + type;
+    }
+
+    function clearBanner(el) {
+      el.textContent = "";
+      el.className = "status-banner";
+    }
+
+    async function copyToClipboard(text, buttonEl, bannerEl) {
+      if (!text) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const temp = document.createElement("textarea");
+          temp.value = text;
+          temp.style.position = "fixed";
+          temp.style.opacity = "0";
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+        }
+        const original = buttonEl.textContent;
+        buttonEl.textContent = "Tersalin";
+        setTimeout(() => { buttonEl.textContent = original; }, 1400);
+        showBanner(bannerEl, "Alamat berhasil disalin ke clipboard.", "success");
+      } catch (err) {
+        showBanner(bannerEl, "Gagal menyalin otomatis. Salin alamat secara manual.", "error");
+      }
+    }
+
+    function formatNow() {
+      return new Date().toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    // ---------- State Aplikasi ----------
+    let kycStatus = loadJSON(STORAGE_KEYS.kyc, "unverified");
+    let bnbConfig = loadJSON(STORAGE_KEYS.bnb, { address: "", label: "Trading Utama" });
+    let bnbHistory = loadJSON(STORAGE_KEYS.bnbHistory, []);
+    let usdtWallets = loadJSON(STORAGE_KEYS.usdtWallets, { TRC20: "", BEP20: "", ERC20: "" });
+    let usdtHistory = loadJSON(STORAGE_KEYS.usdtHistory, []);
+    let activeUsdtNet = "TRC20";
+    let pendingTransfer = null;
+
+    // ---------- Navigasi Tab ----------
+    const TAB_TITLES = {
+      kyc: "Verifikasi Identitas (KYC)",
+      bnb: "Setoran BNB (Trading)",
+      usdt: "Wallet & Kirim USDT"
+    };
+
+    const headerTitle = document.getElementById("headerTitle");
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach((b) => {
+          const active = b.dataset.tab === target;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle("active", panel.id === "panel-" + target);
+        });
+        headerTitle.textContent = TAB_TITLES[target];
+      });
+    });
+
+    // ---------- Fitur 1: KYC ID Card ----------
+    const kycPill = document.getElementById("kycPill");
+    const scannerBox = document.getElementById("scannerBox");
+    const previewImage = document.getElementById("previewImage");
+    const kycStatusBanner = document.getElementById("kycStatusBanner");
+    const kycPrimaryBtn = document.getElementById("kycPrimaryBtn");
+    const kycPrimaryText = document.getElementById("kycPrimaryText");
+    const cameraIcon = document.getElementById("cameraIcon");
+    const kycSecondaryBtn = document.getElementById("kycSecondaryBtn");
+    const cameraInput = document.getElementById("cameraInput");
+    const galleryInput = document.getElementById("galleryInput");
+
+    let selectedFile = null;
+    let previewUrl = null;
+
+    function renderKycBadge() {
+      if (kycStatus === "pending") {
+        kycPill.textContent = "Menunggu KYC";
+        kycPill.className = "kyc-pill pending";
+      } else {
+        kycPill.textContent = "Belum KYC";
+        kycPill.className = "kyc-pill unverified";
+      }
+    }
+
+    function resetKycForm() {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
+      selectedFile = null;
+      cameraInput.value = "";
+      galleryInput.value = "";
+      previewImage.removeAttribute("src");
+      scannerBox.classList.remove("has-image");
+      kycPrimaryBtn.disabled = false;
+      kycPrimaryText.textContent = "Ambil Foto ID Card";
+      cameraIcon.style.display = "inline-block";
+      kycSecondaryBtn.textContent = "Unggah dari Galeri";
+      clearBanner(kycStatusBanner);
+    }
+
+    function handleFileSelected(file) {
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showBanner(kycStatusBanner, "Format file tidak didukung. Pilih gambar JPG/PNG.", "error");
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showBanner(kycStatusBanner, "Ukuran gambar terlalu besar (maksimal 5 MB).", "error");
+        return;
+      }
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      selectedFile = file;
+      previewUrl = URL.createObjectURL(file);
+      previewImage.src = previewUrl;
+      scannerBox.classList.add("has-image");
+      kycPrimaryText.textContent = "Kirim Verifikasi";
+      cameraIcon.style.display = "none";
+      kycSecondaryBtn.textContent = "Foto Ulang";
+      clearBanner(kycStatusBanner);
+    }
+
+    cameraInput.addEventListener("change", (e) => handleFileSelected(e.target.files[0]));
+    galleryInput.addEventListener("change", (e) => handleFileSelected(e.target.files[0]));
+
+    kycPrimaryBtn.addEventListener("click", () => {
+      if (!selectedFile) {
+        cameraInput.click();
+        return;
+      }
+
+      // Simulasi pengiriman KYC ke backend (ganti dengan fetch/FormData ke API Anda)
+      kycPrimaryBtn.disabled = true;
+      kycPrimaryText.textContent = "Mengirim...";
+
+      setTimeout(() => {
+        kycStatus = "pending";
+        saveJSON(STORAGE_KEYS.kyc, kycStatus);
+        renderKycBadge();
+        kycPrimaryBtn.disabled = false;
+        kycPrimaryText.textContent = "Terkirim";
+        showBanner(kycStatusBanner, "ID Card berhasil dikirim (simulasi) dan sedang menunggu verifikasi.", "success");
+      }, 900);
+    });
+
+    kycSecondaryBtn.addEventListener("click", () => {
+      if (selectedFile) {
+        resetKycForm();
+      } else {
+        galleryInput.click();
+      }
+    });
+
+    // ---------- Fitur 2: Setoran BNB (Trading) ----------
+    const bnbAddressDisplay = document.getElementById("bnbAddressDisplay");
+    const bnbLabelDisplay = document.getElementById("bnbLabelDisplay");
+    const copyBnbBtn = document.getElementById("copyBnbBtn");
+    const bnbAddressInput = document.getElementById("bnbAddressInput");
+    const bnbLabelInput = document.getElementById("bnbLabelInput");
+    const saveBnbBtn = document.getElementById("saveBnbBtn");
+    const bnbAmountInput = document.getElementById("bnbAmountInput");
+    const bnbTxInput = document.getElementById("bnbTxInput");
+    const recordBnbBtn = document.getElementById("recordBnbBtn");
+    const bnbStatusBanner = document.getElementById("bnbStatusBanner");
+    const bnbHistoryList = document.getElementById("bnbHistoryList");
+    const clearBnbHistoryBtn = document.getElementById("clearBnbHistoryBtn");
+
+    function renderBnbCard() {
+      bnbLabelDisplay.textContent = "Label akun: " + (bnbConfig.label || "Trading Utama");
+      if (bnbConfig.address) {
+        bnbAddressDisplay.textContent = bnbConfig.address;
+        bnbAddressDisplay.classList.remove("empty");
+        copyBnbBtn.disabled = false;
+        bnbAddressInput.value = bnbConfig.address;
+      } else {
+        bnbAddressDisplay.textContent = "Belum ada alamat BNB yang disimpan.";
+        bnbAddressDisplay.classList.add("empty");
+        copyBnbBtn.disabled = true;
+      }
+      bnbLabelInput.value = bnbConfig.label || "";
+    }
+
+    function renderBnbHistory() {
+      bnbHistoryList.innerHTML = "";
+      if (bnbHistory.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = "Belum ada catatan setoran.";
+        bnbHistoryList.appendChild(empty);
+        return;
+      }
+
+      bnbHistory.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "history-item";
+
+        const top = document.createElement("div");
+        top.className = "history-top";
+
+        const amount = document.createElement("span");
+        amount.className = "history-amount";
+        amount.textContent = item.amount + " BNB";
+
+        const status = document.createElement("span");
+        status.className = "history-status recorded";
+        status.textContent = "Tercatat (Simulasi)";
+
+        top.appendChild(amount);
+        top.appendChild(status);
+
+        const addr = document.createElement("div");
+        addr.className = "history-addr";
+        addr.textContent = "Ke: " + item.address;
+
+        card.appendChild(top);
+        card.appendChild(addr);
+
+        if (item.tx) {
+          const tx = document.createElement("div");
+          tx.className = "history-addr";
+          tx.textContent = "TxHash: " + item.tx;
+          card.appendChild(tx);
+        }
+
+        const time = document.createElement("div");
+        time.className = "history-time";
+        time.textContent = item.timestamp;
+        card.appendChild(time);
+
+        bnbHistoryList.appendChild(card);
+      });
+    }
+
+    saveBnbBtn.addEventListener("click", () => {
+      const addr = bnbAddressInput.value.trim();
+      const label = bnbLabelInput.value.trim() || "Trading Utama";
+
+      if (!isValidEvmAddress(addr)) {
+        showBanner(bnbStatusBanner, "Format alamat BNB (BEP-20) tidak valid. Harus diawali 0x diikuti 40 karakter heksadesimal.", "error");
+        return;
+      }
+
+      bnbConfig = { address: addr, label: label };
+      saveJSON(STORAGE_KEYS.bnb, bnbConfig);
+      renderBnbCard();
+      showBanner(bnbStatusBanner, "Alamat setoran BNB berhasil disimpan untuk trading.", "success");
+    });
+
+    copyBnbBtn.addEventListener("click", () => {
+      copyToClipboard(bnbConfig.address, copyBnbBtn, bnbStatusBanner);
+    });
+
+    recordBnbBtn.addEventListener("click", () => {
+      if (!bnbConfig.address) {
+        showBanner(bnbStatusBanner, "Simpan alamat setoran BNB terlebih dahulu sebelum mencatat setoran.", "error");
+        return;
+      }
+      const amountVal = parseFloat(bnbAmountInput.value);
+      if (isNaN(amountVal) || amountVal <= 0) {
+        showBanner(bnbStatusBanner, "Masukkan nominal setoran BNB yang lebih besar dari 0.", "error");
+        return;
+      }
+
+      bnbHistory.unshift({
+        amount: amountVal,
+        address: bnbConfig.address,
+        tx: bnbTxInput.value.trim(),
+        timestamp: formatNow()
+      });
+      saveJSON(STORAGE_KEYS.bnbHistory, bnbHistory);
+      bnbAmountInput.value = "";
+      bnbTxInput.value = "";
+      renderBnbHistory();
+      showBanner(bnbStatusBanner, "Setoran BNB dicatat ke riwayat simulasi.", "success");
+    });
+
+    clearBnbHistoryBtn.addEventListener("click", () => {
+      if (bnbHistory.length === 0) return;
+      bnbHistory = [];
+      saveJSON(STORAGE_KEYS.bnbHistory, bnbHistory);
+      renderBnbHistory();
+      showBanner(bnbStatusBanner, "Riwayat setoran BNB dibersihkan.", "info");
+    });
+
+    // ---------- Fitur 3: Wallet USDT Saya & Kirim ke Penerima ----------
+    const netPills = document.querySelectorAll(".net-pill");
+    const usdtNetBadge = document.getElementById("usdtNetBadge");
+    const usdtSenderDisplay = document.getElementById("usdtSenderDisplay");
+    const copyUsdtBtn = document.getElementById("copyUsdtBtn");
+    const usdtSenderInput = document.getElementById("usdtSenderInput");
+    const usdtFormatHint = document.getElementById("usdtFormatHint");
+    const saveUsdtBtn = document.getElementById("saveUsdtBtn");
+    const usdtRecipientInput = document.getElementById("usdtRecipientInput");
+    const usdtAmountInput = document.getElementById("usdtAmountInput");
+    const usdtNoteInput = document.getElementById("usdtNoteInput");
+    const reviewTransferBtn = document.getElementById("reviewTransferBtn");
+    const usdtStatusBanner = document.getElementById("usdtStatusBanner");
+    const usdtHistoryList = document.getElementById("usdtHistoryList");
+    const clearUsdtHistoryBtn = document.getElementById("clearUsdtHistoryBtn");
+
+    // Modal Elements
+    const confirmModal = document.getElementById("confirmModal");
+    const sumNetwork = document.getElementById("sumNetwork");
+    const sumFrom = document.getElementById("sumFrom");
+    const sumTo = document.getElementById("sumTo");
+    const sumAmount = document.getElementById("sumAmount");
+    const sumNote = document.getElementById("sumNote");
+    const sumKyc = document.getElementById("sumKyc");
+    const cancelModalBtn = document.getElementById("cancelModalBtn");
+    const confirmSendBtn = document.getElementById("confirmSendBtn");
+
+    function renderUsdtNetwork() {
+      const info = NETWORK_INFO[activeUsdtNet];
+      usdtNetBadge.textContent = info.short;
+      usdtSenderInput.placeholder = info.placeholder;
+      usdtFormatHint.textContent = info.hint;
+
+      const savedAddr = usdtWallets[activeUsdtNet] || "";
+      usdtSenderInput.value = savedAddr;
+      if (savedAddr) {
+        usdtSenderDisplay.textContent = savedAddr;
+        usdtSenderDisplay.classList.remove("empty");
+        copyUsdtBtn.disabled = false;
+      } else {
+        usdtSenderDisplay.textContent = "Belum disimpan untuk jaringan " + info.short + ".";
+        usdtSenderDisplay.classList.add("empty");
+        copyUsdtBtn.disabled = true;
+      }
+    }
+
+    function renderUsdtHistory() {
+      usdtHistoryList.innerHTML = "";
+      if (usdtHistory.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = "Belum ada permintaan pengiriman.";
+        usdtHistoryList.appendChild(empty);
+        return;
+      }
+
+      usdtHistory.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "history-item";
+
+        const top = document.createElement("div");
+        top.className = "history-top";
+
+        const amount = document.createElement("span");
+        amount.className = "history-amount";
+        amount.textContent = item.amount + " USDT (" + item.network + ")";
+
+        const status = document.createElement("span");
+        status.className = "history-status";
+        status.textContent = item.status;
+
+        top.appendChild(amount);
+        top.appendChild(status);
+
+        const from = document.createElement("div");
+        from.className = "history-addr";
+        from.textContent = "Dari: " + item.from;
+
+        const to = document.createElement("div");
+        to.className = "history-addr";
+        to.textContent = "Ke: " + item.to;
+
+        card.appendChild(top);
+        card.appendChild(from);
+        card.appendChild(to);
+
+        if (item.note) {
+          const note = document.createElement("div");
+          note.className = "history-time";
+          note.textContent = "Catatan: " + item.note;
+          card.appendChild(note);
+        }
+
+        const time = document.createElement("div");
+        time.className = "history-time";
+        time.textContent = item.timestamp;
+        card.appendChild(time);
+
+        usdtHistoryList.appendChild(card);
+      });
+    }
+
+    netPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        activeUsdtNet = pill.dataset.net;
+        netPills.forEach((p) => p.classList.toggle("active", p.dataset.net === activeUsdtNet));
+        renderUsdtNetwork();
+        clearBanner(usdtStatusBanner);
+      });
+    });
+
+    saveUsdtBtn.addEventListener("click", () => {
+      const addr = usdtSenderInput.value.trim();
+      const info = NETWORK_INFO[activeUsdtNet];
+
+      if (!isValidAddressForNetwork(addr, activeUsdtNet)) {
+        showBanner(usdtStatusBanner, "Format alamat wallet USDT " + info.short + " tidak valid. " + info.hint, "error");
+        return;
+      }
+
+      usdtWallets[activeUsdtNet] = addr;
+      saveJSON(STORAGE_KEYS.usdtWallets, usdtWallets);
+      renderUsdtNetwork();
+      showBanner(usdtStatusBanner, "Wallet USDT " + info.short + " milik Anda berhasil disimpan.", "success");
+    });
+
+    copyUsdtBtn.addEventListener("click", () => {
+      copyToClipboard(usdtWallets[activeUsdtNet], copyUsdtBtn, usdtStatusBanner);
+    });
+
+    reviewTransferBtn.addEventListener("click", () => {
+      const info = NETWORK_INFO[activeUsdtNet];
+      const fromAddr = usdtWallets[activeUsdtNet] || "";
+      const toAddr = usdtRecipientInput.value.trim();
+      const amountVal = parseFloat(usdtAmountInput.value);
+      const note = usdtNoteInput.value.trim();
+
+      if (!fromAddr) {
+        showBanner(usdtStatusBanner, "Simpan terlebih dahulu alamat wallet USDT " + info.short + " milik Anda di atas.", "error");
+        return;
+      }
+      if (!isValidAddressForNetwork(toAddr, activeUsdtNet)) {
+        showBanner(usdtStatusBanner, "Alamat wallet penerima tidak sesuai format " + info.short + ". " + info.hint, "error");
+        return;
+      }
+      const isSameAddress = activeUsdtNet === "TRC20"
+        ? fromAddr === toAddr
+        : fromAddr.toLowerCase() === toAddr.toLowerCase();
+      if (isSameAddress) {
+        showBanner(usdtStatusBanner, "Alamat penerima tidak boleh sama dengan wallet pengirim.", "error");
+        return;
+      }
+      if (isNaN(amountVal) || amountVal <= 0) {
+        showBanner(usdtStatusBanner, "Masukkan nominal pengiriman USDT yang lebih besar dari 0.", "error");
+        return;
+      }
+
+      pendingTransfer = {
+        network: info.short,
+        from: fromAddr,
+        to: toAddr,
+        amount: amountVal,
+        note: note
+      };
+
+      sumNetwork.textContent = info.label;
+      sumFrom.textContent = fromAddr;
+      sumTo.textContent = toAddr;
+      sumAmount.textContent = amountVal + " USDT";
+      sumNote.textContent = note || "-";
+      sumKyc.textContent = kycStatus === "pending" ? "Menunggu Verifikasi" : "Belum Verifikasi";
+      confirmModal.classList.add("open");
+      clearBanner(usdtStatusBanner);
+    });
+
+    cancelModalBtn.addEventListener("click", () => {
+      pendingTransfer = null;
+      confirmModal.classList.remove("open");
+    });
+
+    confirmSendBtn.addEventListener("click", () => {
+      if (!pendingTransfer) return;
+
+      // Simulasi pencatatan permintaan kirim (ganti dengan fetch POST ke API backend Anda)
+      usdtHistory.unshift({
+        network: pendingTransfer.network,
+        from: pendingTransfer.from,
+        to: pendingTransfer.to,
+        amount: pendingTransfer.amount,
+        note: pendingTransfer.note,
+        status: "Menunggu Proses (Simulasi)",
+        timestamp: formatNow()
+      });
+      saveJSON(STORAGE_KEYS.usdtHistory, usdtHistory);
+      pendingTransfer = null;
+      confirmModal.classList.remove("open");
+
+      usdtRecipientInput.value = "";
+      usdtAmountInput.value = "";
+      usdtNoteInput.value = "";
+      renderUsdtHistory();
+      showBanner(usdtStatusBanner, "Permintaan pengiriman USDT berhasil dicatat (simulasi) ke riwayat.", "success");
+    });
+
+    clearUsdtHistoryBtn.addEventListener("click", () => {
+      if (usdtHistory.length === 0) return;
+      usdtHistory = [];
+      saveJSON(STORAGE_KEYS.usdtHistory, usdtHistory);
+      renderUsdtHistory();
+      showBanner(usdtStatusBanner, "Riwayat permintaan pengiriman dibersihkan.", "info");
+    });
+
+    // ---------- Inisialisasi Awal ----------
+    renderKycBadge();
+    renderBnbCard();
+    renderBnbHistory();
+    renderUsdtNetwork();
+    renderUsdtHistory();
+  </script>
+</body>
+</html>
