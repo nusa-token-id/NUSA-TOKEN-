@@ -9,7 +9,7 @@
   "network": "opBNB / BNB Smart Chain (BEP-20)",
   "chainId": 204,
   "explorerBase": "https://opbnbscan.com",
-  "contractAddress": "0x0000000000000000000000000000000000000000",
+  "contractAddress": "0x61aB11015DD7D575135B27C7E10D063CfbdF7046",
   "allowNonEvm": false,
   "status": "LIVE",
   "launchDateIso": "2027-02-15T00:00:00+07:00",
@@ -199,7 +199,7 @@
   ],
   "faqs": [
     {
-      "q": "Berapa biaya klaim?",
+      "q": "Biaya klaim",
       "a": "Biaya klaim/operasional sebesar $0.10 dalam BNB menuju alamat resmi."
     }
   ],
